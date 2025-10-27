@@ -1,0 +1,226 @@
+/* static/css/mobile-polish-safe.css - Template-Safe Mobile Enhancements */
+/* Bu CSS sadece mobile cihazlarda aktif olur ve mevcut stilleri bozmaz */
+
+/* Sadece mobile-enhanced class'ı olan body'lerde aktif */
+body.mobile-enhanced {
+    /* iOS viewport fix */
+    --vh: 1vh;
+}
+
+/* Sadece dokunmatik cihazlarda aktif olan iyileştirmeler */
+@media (pointer: coarse) {
+    /* Touch target minimum sizes - Bootstrap'ı bozmadan */
+    body.mobile-enhanced .btn {
+        min-height: 44px;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body.mobile-enhanced .nav-link {
+        min-height: 48px;
+        touch-action: manipulation;
+    }
+
+    body.mobile-enhanced .form-control {
+        min-height: 44px;
+        font-size: 16px; /* iOS zoom prevention */
+    }
+
+    /* Smooth scroll optimization */
+    body.mobile-enhanced {
+        -webkit-overflow-scrolling: touch;
+        scroll-behavior: smooth;
+    }
+
+    /* Better touch feedback */
+    body.mobile-enhanced .btn:active,
+    body.mobile-enhanced .nav-link:active,
+    body.mobile-enhanced .dropdown-item:active {
+        transform: scale(0.98);
+        transition: transform 0.1s ease;
+    }
+
+    /* Ripple effect container preparation */
+    body.mobile-enhanced .btn,
+    body.mobile-enhanced .nav-link,
+    body.mobile-enhanced .dropdown-item {
+        position: relative;
+        overflow: hidden;
+    }
+}
+
+/* Navbar scroll optimization - sadece mobile'da */
+@media (max-width: 768px) {
+    body.mobile-enhanced .navbar {
+        transition: transform 0.3s ease;
+        transform: translateZ(0); /* GPU acceleration */
+    }
+
+    body.mobile-enhanced .navbar.navbar-hidden {
+        transform: translateY(-100%);
+    }
+}
+
+/* Performance optimizations - sadece gerektiğinde */
+body.mobile-enhanced .card,
+body.mobile-enhanced .modal,
+body.mobile-enhanced .dropdown-menu {
+    transform: translateZ(0); /* GPU acceleration */
+    will-change: auto;
+}
+
+/* Improved focus for keyboard navigation */
+body.mobile-enhanced .focus-visible {
+    outline: 3px solid #007bff !important;
+    outline-offset: 2px !important;
+}
+
+/* Accessibility - Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    body.mobile-enhanced *,
+    body.mobile-enhanced *::before,
+    body.mobile-enhanced *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Dark theme compatibility */
+@media (prefers-color-scheme: dark) {
+    body.mobile-enhanced.dark-theme .focus-visible {
+        outline-color: #0d6efd !important;
+    }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    body.mobile-enhanced .btn,
+    body.mobile-enhanced .form-control,
+    body.mobile-enhanced .card {
+        border-width: 2px !important;
+    }
+}
+
+/* Print styles - mobile enhancements'ları print'te gizle */
+@media print {
+    body.mobile-enhanced .mobile-only,
+    body.mobile-enhanced #pull-refresh-indicator {
+        display: none !important;
+    }
+}
+
+/* Landscape mode optimizations */
+@media screen and (orientation: landscape) and (max-height: 500px) {
+    body.mobile-enhanced .navbar {
+        min-height: 50px;
+    }
+
+    body.mobile-enhanced .navbar .nav-link {
+        padding: 0.5rem 1rem;
+    }
+}
+
+/* Safe utility classes - sadece gerektiğinde kullanılır */
+body.mobile-enhanced .touch-feedback-disabled {
+    transform: none !important;
+}
+
+body.mobile-enhanced .gpu-accelerated {
+    transform: translateZ(0);
+    will-change: transform;
+}
+
+body.mobile-enhanced .smooth-scroll {
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Loading states - template'i bozmadan */
+body.mobile-enhanced .btn.loading {
+    pointer-events: none;
+    position: relative;
+}
+
+body.mobile-enhanced .btn.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border: 2px solid transparent;
+    border-top: 2px solid currentColor;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Swipe feedback styles */
+body.mobile-enhanced .swipe-feedback {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.7);
+    color: white;
+    padding: 1rem;
+    border-radius: 50px;
+    font-size: 1.5rem;
+    z-index: 9999;
+    pointer-events: none;
+}
+
+/* Pull to refresh indicator */
+body.mobile-enhanced #pull-refresh-indicator {
+    position: fixed;
+    top: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #007bff;
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    font-size: 1.2rem;
+    transition: all 0.3s ease;
+    opacity: 0;
+}
+
+/* Ripple animation */
+@keyframes ripple {
+    to {
+        transform: scale(4);
+        opacity: 0;
+    }
+}
+
+/* Swipe feedback animation */
+@keyframes swipeFeedback {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+    50% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* Performance monitoring - development only */
+body.mobile-enhanced.debug-mode::before {
+    content: '📱 Mobile Enhanced';
+    position: fixed;
+    top: 0;
+    right: 0;
+    background: rgba(0, 123, 255, 0.8);
+    color: white;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    z-index: 9999;
+    border-radius: 0 0 0 4px;
+}

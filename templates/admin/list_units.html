@@ -1,0 +1,570 @@
+{% extends "base.html" %}
+
+{% block styles %}
+<style>
+    .list-header {
+        background: linear-gradient(135deg, #f39c12, #e67e22);
+        color: white;
+        padding: 2rem 0;
+        margin: -30px -30px 30px -30px;
+        border-radius: 0 0 20px 20px;
+    }
+
+    .list-title {
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .list-container {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+
+    .list-actions {
+        padding: 1.5rem;
+        background: #f8f9fa;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .search-box {
+        position: relative;
+        max-width: 300px;
+        width: 100%;
+    }
+
+    .search-input {
+        padding: 0.75rem 1rem 0.75rem 3rem;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        width: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .search-input:focus {
+        border-color: #f39c12;
+        box-shadow: 0 0 0 3px rgba(243, 156, 18, 0.1);
+        outline: none;
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c757d;
+    }
+
+    .btn-add {
+        background: linear-gradient(135deg, #27ae60, #2ecc71);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 10px;
+        font-weight: 600;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-add:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+        color: white;
+    }
+
+    .units-grid {
+        padding: 1.5rem;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .unit-card {
+        background: white;
+        border: 1px solid #e9ecef;
+        border-radius: 15px;
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .unit-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: linear-gradient(45deg, #f39c12, #e67e22);
+    }
+
+    .unit-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        border-color: #f39c12;
+    }
+
+    .unit-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+
+    .unit-info h4 {
+        color: var(--primary-color);
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .unit-code {
+        background: rgba(243, 156, 18, 0.1);
+        color: #e67e22;
+        padding: 0.25rem 0.75rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .unit-stats {
+        display: flex;
+        gap: 1rem;
+        margin: 1rem 0;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+
+    .stat-item {
+        text-align: center;
+        flex: 1;
+    }
+
+    .stat-number {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #f39c12;
+    }
+
+    .stat-label {
+        font-size: 0.8rem;
+        color: #6c757d;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .unit-description {
+        color: #6c757d;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        margin-bottom: 1rem;
+    }
+
+    .unit-actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+
+    .btn-action {
+        flex: 1;
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+    }
+
+    .btn-edit {
+        background: #3498db;
+        color: white;
+    }
+
+    .btn-edit:hover {
+        background: #2980b9;
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    .btn-delete {
+        background: #e74c3c;
+        color: white;
+    }
+
+    .btn-delete:hover {
+        background: #c0392b;
+        transform: translateY(-1px);
+    }
+
+    .btn-view {
+        background: #95a5a6;
+        color: white;
+    }
+
+    .btn-view:hover {
+        background: #7f8c8d;
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #6c757d;
+    }
+
+    .empty-state i {
+        font-size: 5rem;
+        margin-bottom: 1rem;
+        opacity: 0.3;
+    }
+
+    .status-badge {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 10px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .status-active {
+        background: rgba(39, 174, 96, 0.1);
+        color: #27ae60;
+    }
+
+    .status-inactive {
+        background: rgba(231, 76, 60, 0.1);
+        color: #e74c3c;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .list-header {
+            margin: -20px -20px 20px -20px;
+        }
+
+        .list-title {
+            font-size: 1.8rem;
+        }
+
+        .list-actions {
+            flex-direction: column;
+            gap: 1rem;
+            align-items: stretch;
+        }
+
+        .search-box {
+            max-width: none;
+        }
+
+        .units-grid {
+            grid-template-columns: 1fr;
+            padding: 1rem;
+        }
+
+        .unit-stats {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- List Header -->
+<div class="list-header">
+    <div class="container">
+        <h1 class="list-title">
+            <i class="bi bi-building me-3"></i>
+            Birim Yönetimi
+        </h1>
+        <p style="opacity: 0.9; font-size: 1rem;">
+            <i class="bi bi-list-ul"></i>
+            Tüm üretim birimlerini görüntüle ve yönet
+        </p>
+    </div>
+</div>
+
+<div class="list-container">
+    <!-- List Actions -->
+    <div class="list-actions">
+        <div class="search-box">
+            <i class="bi bi-search search-icon"></i>
+            <input type="text" 
+                   class="search-input" 
+                   placeholder="Birim ara..." 
+                   id="searchInput">
+        </div>
+        
+        <a href="{{ url_for('admin.add_unit') }}" class="btn-add">
+            <i class="bi bi-plus-circle"></i>
+            Yeni Birim Ekle
+        </a>
+    </div>
+
+    <!-- Units Grid -->
+    {% if units.items %}
+    <div class="units-grid" id="unitsGrid">
+        {% for unit in units.items %}
+        <div class="unit-card" data-search="{{ unit.code|lower }} {{ unit.name|lower }} {{ unit.task|lower if unit.task }}">
+            <div class="status-badge {{ 'status-active' if unit.is_active else 'status-inactive' }}">
+                {{ 'Aktif' if unit.is_active else 'Pasif' }}
+            </div>
+
+            <div class="unit-header">
+                <div class="unit-info">
+                    <h4>{{ unit.name }}</h4>
+                    <span class="unit-code">{{ unit.code }}</span>
+                </div>
+            </div>
+
+            <div class="unit-stats">
+                <div class="stat-item">
+                    <div class="stat-number">{{ unit.locations.count() }}</div>
+                    <div class="stat-label">Lokasyon</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">{{ unit.devices.count() }}</div>
+                    <div class="stat-label">Cihaz</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">{{ unit.stoppings.count() }}</div>
+                    <div class="stat-label">Duruş</div>
+                </div>
+            </div>
+
+            {% if unit.task %}
+            <div class="unit-description">
+                {{ unit.task }}
+            </div>
+            {% endif %}
+
+            <div class="unit-actions">
+                <a href="#" class="btn-action btn-view" onclick="viewUnit({{ unit.id }})">
+                    <i class="bi bi-eye"></i>
+                    Detay
+                </a>
+                <a href="{{ url_for('admin.edit_unit', id=unit.id) }}" class="btn-action btn-edit">
+                    <i class="bi bi-pencil"></i>
+                    Düzenle
+                </a>
+                <button class="btn-action btn-delete" onclick="deleteUnit({{ unit.id }}, '{{ unit.code }}')">
+                    <i class="bi bi-trash"></i>
+                    {{ 'Pasifleştir' if unit.is_active else 'Aktifleştir' }}
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="bi bi-building"></i>
+        <h4>Henüz birim kaydı yok</h4>
+        <p>İlk biriminizi oluşturmak için "Yeni Birim Ekle" butonunu kullanın.</p>
+    </div>
+    {% endif %}
+
+    <!-- Pagination -->
+    {% if units.pages > 1 %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if units.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ units.prev_num }}">Önceki</a>
+            </li>
+            {% endif %}
+            
+            {% for page_num in units.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                {% if page_num %}
+                    <li class="page-item {% if page_num == units.page %}active{% endif %}">
+                        <a class="page-link" href="?page={{ page_num }}">{{ page_num }}</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if units.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ units.next_num }}">Sonraki</a>
+            </li>
+            {% endif %}
+        </ul>
+        <p class="text-center text-muted mt-2">
+            Sayfa {{ units.page }} / {{ units.pages }} (Toplam {{ units.total }} kayıt)
+        </p>
+    </nav>
+    {% endif %}
+</div>
+
+<!-- Unit Detail Modal -->
+<div class="modal fade" id="unitModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Birim Detayları</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <div class="text-center py-3">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2">Yükleniyor...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Search functionality
+    document.getElementById('searchInput').addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        const unitCards = document.querySelectorAll('.unit-card');
+
+        unitCards.forEach(card => {
+            const searchData = card.getAttribute('data-search');
+            if (searchData.includes(searchTerm)) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        // Show/hide empty state
+        const visibleCards = document.querySelectorAll('.unit-card[style="display: block"], .unit-card:not([style*="display: none"])');
+        const grid = document.getElementById('unitsGrid');
+        
+        if (visibleCards.length === 0 && searchTerm) {
+            if (!document.getElementById('searchEmptyState')) {
+                const emptyState = document.createElement('div');
+                emptyState.id = 'searchEmptyState';
+                emptyState.className = 'empty-state';
+                emptyState.innerHTML = `
+                    <i class="bi bi-search"></i>
+                    <h4>Arama sonucu bulunamadı</h4>
+                    <p>"${searchTerm}" için sonuç bulunamadı. Farklı bir arama terimi deneyin.</p>
+                `;
+                grid.parentNode.appendChild(emptyState);
+            }
+        } else {
+            const existingEmptyState = document.getElementById('searchEmptyState');
+            if (existingEmptyState) {
+                existingEmptyState.remove();
+            }
+        }
+    });
+
+    // View unit detail
+    function viewUnit(unitId) {
+        const modal = new bootstrap.Modal(document.getElementById('unitModal'));
+        
+        fetch(`/admin/api/unit-details/${unitId}`)
+            .then(response => response.json())
+            .then(data => {
+                const modalBody = document.getElementById('modalBody');
+                modalBody.innerHTML = `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><strong>Genel Bilgiler</strong></h6>
+                            <table class="table table-sm">
+                                <tr><td><strong>Kod:</strong></td><td>${data.code}</td></tr>
+                                <tr><td><strong>Ad:</strong></td><td>${data.name}</td></tr>
+                                <tr><td><strong>Durum:</strong></td><td>
+                                    <span class="badge bg-${data.is_active ? 'success' : 'danger'}">
+                                        ${data.is_active ? 'Aktif' : 'Pasif'}
+                                    </span>
+                                </td></tr>
+                                <tr><td><strong>Oluşturulma:</strong></td><td>${data.created_at}</td></tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><strong>İstatistikler</strong></h6>
+                            <table class="table table-sm">
+                                <tr><td><strong>Toplam Lokasyon:</strong></td><td>${data.location_count}</td></tr>
+                                <tr><td><strong>Toplam Cihaz:</strong></td><td>${data.device_count}</td></tr>
+                                <tr><td><strong>Toplam Duruş:</strong></td><td>${data.stopping_count}</td></tr>
+                                <tr><td><strong>Son Duruş:</strong></td><td>${data.last_stopping || 'Yok'}</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                    ${data.task ? `
+                        <div class="mt-3">
+                            <h6><strong>Görev Tanımı</strong></h6>
+                            <p class="text-muted">${data.task}</p>
+                        </div>
+                    ` : ''}
+                    ${data.locations && data.locations.length > 0 ? `
+                        <div class="mt-3">
+                            <h6><strong>Lokasyonlar</strong></h6>
+                            <div class="row">
+                                ${data.locations.map(loc => `
+                                    <div class="col-md-6 mb-2">
+                                        <div class="card card-body py-2">
+                                            <strong>${loc.name}</strong>
+                                            <small class="text-muted">${loc.device_count} cihaz</small>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                `;
+                modal.show();
+            })
+            .catch(error => {
+                document.getElementById('modalBody').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Detaylar yüklenirken hata oluştu: ${error.message}
+                    </div>
+                `;
+                modal.show();
+            });
+    }
+
+    // Delete/Toggle unit
+    function deleteUnit(unitId, unitCode) {
+        if (confirm(`"${unitCode}" birimini gerçekten pasifleştirmek istiyor musunuz?`)) {
+            fetch(`/admin/delete-unit/${unitId}`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token() }}'
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    window.location.reload();
+                } else {
+                    alert('İşlem sırasında hata oluştu.');
+                }
+            })
+            .catch(error => {
+                alert('Network hatası: ' + error.message);
+            });
+        }
+    }
+</script>
+{% endblock %}

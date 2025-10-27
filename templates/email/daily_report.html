@@ -1,0 +1,156 @@
+<!-- templates/email/daily_report.html - Günlük Rapor Email Template -->
+{% extends "email/base.html" %}
+
+{% block title %}Günlük Rapor - {{ date.strftime('%d.%m.%Y') }}{% endblock %}
+
+{% block subtitle %}Günlük Performans Raporu{% endblock %}
+
+{% block content %}
+    <!-- Tarih ve Genel Bilgiler -->
+    <div style="text-align: center; margin-bottom: 30px;">
+        <h2 style="color: #2c3e50; margin: 0;">{{ date.strftime('%d %B %Y') }}</h2>
+        <div style="color: #7f8c8d; font-size: 16px;">
+            {{ date.strftime('%A') }} Günü Özet Raporu
+        </div>
+    </div>
+
+    <!-- Ana İstatistikler -->
+    <table class="stats-table">
+        <tr>
+            <td>
+                <span class="stat-number">{{ report_data.total_stoppings }}</span>
+                <span class="stat-label">Toplam Duruş</span>
+            </td>
+            <td>
+                <span class="stat-number">{{ report_data.duration_formatted }}</span>
+                <span class="stat-label">Toplam Süre</span>
+            </td>
+            <td>
+                <span class="stat-number">{{ report_data.efficiency }}%</span>
+                <span class="stat-label">Verimlilik</span>
+            </td>
+        </tr>
+    </table>
+
+    <!-- Duruş Türü Dağılımı -->
+    <h3 style="color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px;">Duruş Türü Dağılımı</h3>
+
+    <table class="content-table">
+        <tr>
+            <td class="label">Bakım Duruşları</td>
+            <td class="value">
+                <strong style="color: #3498db;">{{ report_data.bakim_count }}</strong>
+                {% if report_data.total_stoppings > 0 %}
+                    ({{ "%.1f"|format((report_data.bakim_count / report_data.total_stoppings * 100)) }}%)
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">Arıza Duruşları</td>
+            <td class="value">
+                <strong style="color: #e74c3c;">{{ report_data.ariza_count }}</strong>
+                {% if report_data.total_stoppings > 0 %}
+                    ({{ "%.1f"|format((report_data.ariza_count / report_data.total_stoppings * 100)) }}%)
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">Toplam Üretim</td>
+            <td class="value">
+                <strong>{{ report_data.total_production }} ton</strong>
+            </td>
+        </tr>
+    </table>
+
+    <!-- En Fazla Etkilenen Birimler -->
+    {% if report_data.top_units %}
+        <h3 style="color: #2c3e50; border-bottom: 2px solid #e67e22; padding-bottom: 10px;">En Fazla Etkilenen Birimler</h3>
+
+        <table class="content-table">
+            {% for unit in report_data.top_units %}
+                <tr>
+                    <td class="label">{{ loop.index }}. {{ unit.name }}</td>
+                    <td class="value">
+                        <strong>{{ unit.count }} duruş</strong>
+                    </td>
+                </tr>
+            {% endfor %}
+        </table>
+    {% endif %}
+
+    <!-- Performans Değerlendirmesi -->
+    <h3 style="color: #2c3e50; border-bottom: 2px solid #27ae60; padding-bottom: 10px;">Performans Değerlendirmesi</h3>
+
+    {% if report_data.efficiency >= 90 %}
+        <div class="alert alert-low">
+            <strong>✅ Mükemmel Performans!</strong><br>
+            Günlük verimlilik hedefine ulaşıldı. Bu performansın devamı için mevcut uygulamalar sürdürülmeli.
+        </div>
+    {% elif report_data.efficiency >= 75 %}
+        <div class="alert alert-medium">
+            <strong>⚡ İyi Performans</strong><br>
+            Kabul edilebilir seviyede performans gösterildi. Küçük iyileştirmeler ile hedeflere ulaşılabilir.
+        </div>
+    {% else %}
+        <div class="alert alert-high">
+            <strong>⚠️ Dikkat Gerektiren Performans</strong><br>
+            Verimlilik hedefin altında. Acil iyileştirme aksiyonları gerekli.
+        </div>
+    {% endif %}
+
+    <!-- Öneriler -->
+    <h3 style="color: #2c3e50; border-bottom: 2px solid #9b59b6; padding-bottom: 10px;">Öneriler</h3>
+
+    <div style="background-color: #f8f9fa; padding: 20px; border-radius: 6px; margin: 20px 0;">
+        {% if report_data.total_stoppings == 0 %}
+            <p><strong>🎉 Mükemmel Gün!</strong> Hiç duruş kaydı yok. Bu başarılı performansın devamı için:</p>
+            <ul style="margin-left: 20px;">
+                <li>Mevcut bakım rutinleri sürdürülmeli</li>
+                <li>Ekip performansı takdir edilmeli</li>
+                <li>Bu durumun sürdürülebilirliği analiz edilmeli</li>
+            </ul>
+        {% elif report_data.ariza_count > report_data.bakim_count %}
+            <p><strong>🔧 Arıza Odaklı İyileştirme:</strong></p>
+            <ul style="margin-left: 20px;">
+                <li>Arıza kök neden analizleri yapılmalı</li>
+                <li>Preventif bakım programı güçlendirilmeli</li>
+                <li>Kritik ekipmanlar öncelikli takibe alınmalı</li>
+            </ul>
+        {% elif report_data.total_duration > 240 %}
+            <p><strong>⏱️ Süre Optimizasyonu:</strong></p>
+            <ul style="margin-left: 20px;">
+                <li>Uzun süreli duruşların nedenleri incelenmeli</li>
+                <li>Müdahale süreleri kısaltılabilir</li>
+                <li>Yedek parça stok durumu kontrol edilmeli</li>
+            </ul>
+        {% else %}
+            <p><strong>Genel İyileştirme:</strong></p>
+            <ul style="margin-left: 20px;">
+                <li>Mevcut performans seviyesi korunmalı</li>
+                <li>Sürekli iyileştirme fırsatları araştırılmalı</li>
+                <li>Ekip eğitimleri planlanmalı</li>
+            </ul>
+        {% endif %}
+    </div>
+
+    <!-- Hızlı Erişim Butonları -->
+    <div style="text-align: center; margin: 30px 0;">
+        <a href="http://127.0.0.1:5000/show-stoppings" class="btn" style="display: inline-block; padding: 12px 30px; background-color: #3498db; color: #ffffff; text-decoration: none; border-radius: 6px; margin: 5px;">
+            Vardiya Defteri
+        </a>
+
+        <a href="http://127.0.0.1:5000/reports" class="btn" style="display: inline-block; padding: 12px 30px; background-color: #6c757d; color: #ffffff; text-decoration: none; border-radius: 6px; margin: 5px;">
+            Detaylı Raporlar
+        </a>
+
+        <a href="http://127.0.0.1:5000/statistics" class="btn" style="display: inline-block; padding: 12px 30px; background-color: #27ae60; color: #ffffff; text-decoration: none; border-radius: 6px; margin: 5px;">
+            İstatistikler
+        </a>
+    </div>
+
+    <!-- Altbilgi -->
+    <div style="margin-top: 30px; padding: 15px; background-color: #f8f9fa; border-left: 4px solid #3498db; font-size: 14px; color: #6c757d;">
+        Bu rapor {{ date.strftime('%d.%m.%Y') }} günü saat 18:00 itibarıyla otomatik olarak oluşturulmuştur.<br>
+        Raporla ilgili sorularınız için sistem yöneticisi ile iletişime geçebilirsiniz.
+    </div>
+{% endblock %}

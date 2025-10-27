@@ -1,0 +1,541 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header mb-4">
+                <h1 class="page-title">
+                    <i class="bi bi-book me-2"></i>
+                    Kullanım Kılavuzu
+                </h1>
+                <p class="page-description">
+                    Vardiya defteri sistemi için kapsamlı dökümanlar ve rehberler
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="row mb-4">
+        <div class="col-md-6 mx-auto">
+            <div class="input-group">
+                <span class="input-group-text">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="text" class="form-control" id="docSearch" 
+                       placeholder="Dökümanlar içinde ara..." onkeyup="searchDocumentation()">
+                <button class="btn btn-outline-primary" type="button" onclick="clearSearch()">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Navigation -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="bi bi-compass me-2"></i>
+                        Hızlı Erişim
+                    </h6>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <a href="#getting-started" class="btn btn-outline-primary w-100 mb-2">
+                                <i class="bi bi-play-circle me-1"></i>
+                                Başlangıç
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="#stopping-management" class="btn btn-outline-success w-100 mb-2">
+                                <i class="bi bi-stop-circle me-1"></i>
+                                Duruş Yönetimi
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="#reports-analytics" class="btn btn-outline-info w-100 mb-2">
+                                <i class="bi bi-graph-up me-1"></i>
+                                Raporlar
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="#admin-panel" class="btn btn-outline-warning w-100 mb-2">
+                                <i class="bi bi-gear-fill me-1"></i>
+                                Yönetim
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Documentation Categories -->
+    <div class="row">
+        {% for category in doc_categories %}
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 doc-category" data-category="{{ category.title|lower }}">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="{{ category.icon }} me-2"></i>
+                        {{ category.title }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text text-muted mb-3">{{ category.description }}</p>
+                    
+                    <div class="list-group list-group-flush">
+                        {% for doc in category.docs %}
+                        <a href="{{ doc.url }}" class="list-group-item list-group-item-action doc-item" 
+                           data-title="{{ doc.title|lower }}">
+                            <div class="d-flex w-100 justify-content-between align-items-center">
+                                <h6 class="mb-1">{{ doc.title }}</h6>
+                                <i class="bi bi-arrow-right"></i>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Detailed Documentation Sections -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-file-text me-2"></i>
+                        Detaylı Dokümantasyon
+                    </h5>
+                </div>
+                <div class="card-body">
+                    
+                    <!-- Getting Started Section -->
+                    <div id="getting-started" class="doc-section mb-5">
+                        <h4 class="text-primary mb-3">
+                            <i class="bi bi-play-circle me-2"></i>
+                            Başlangıç Rehberi
+                        </h4>
+                        
+                        <div class="accordion" id="gettingStartedAccordion">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="headingLogin">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" 
+                                            data-bs-target="#collapseLogin" aria-expanded="true" aria-controls="collapseLogin">
+                                        İlk Giriş ve Hesap Ayarları
+                                    </button>
+                                </h2>
+                                <div id="collapseLogin" class="accordion-collapse collapse show" 
+                                     aria-labelledby="headingLogin" data-bs-parent="#gettingStartedAccordion">
+                                    <div class="accordion-body">
+                                        <ol>
+                                            <li><strong>Sisteme Giriş:</strong> Ana sayfadan kullanıcı adı ve şifrenizi girerek giriş yapın</li>
+                                            <li><strong>İlk Kurulum:</strong> Profile sayfasından email adresinizi ve kişisel bilgilerinizi güncelleyin</li>
+                                            <li><strong>Şifre Güvenliği:</strong> Güvenli bir şifre seçin (en az 6 karakter)</li>
+                                            <li><strong>Bildirim Tercihleri:</strong> Email bildirimlerini ayarlar menüsünden özelleştirin</li>
+                                        </ol>
+                                        <div class="alert alert-info">
+                                            <i class="bi bi-lightbulb me-2"></i>
+                                            <strong>İpucu:</strong> İlk girişte sistem size rehber turunu sunacaktır.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="headingInterface">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" 
+                                            data-bs-target="#collapseInterface" aria-expanded="false" aria-controls="collapseInterface">
+                                        Ana Menü Tanıtımı
+                                    </button>
+                                </h2>
+                                <div id="collapseInterface" class="accordion-collapse collapse" 
+                                     aria-labelledby="headingInterface" data-bs-parent="#gettingStartedAccordion">
+                                    <div class="accordion-body">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <h6><i class="bi bi-house-door text-primary"></i> Ana Sayfa</h6>
+                                                <p>Dashboard ve günlük özet bilgiler</p>
+                                                
+                                                <h6><i class="bi bi-journal text-success"></i> Vardiya Defteri</h6>
+                                                <p>Günlük duruş kayıtları ve vardiya bilgileri</p>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <h6><i class="bi bi-plus-circle text-warning"></i> Ekle Menüsü</h6>
+                                                <p>Yeni duruş, vardiya ve sistem kayıtları</p>
+                                                
+                                                <h6><i class="bi bi-bar-chart text-info"></i> Raporlar</h6>
+                                                <p>İstatistikler ve detaylı analiz raporları</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stopping Management Section -->
+                    <div id="stopping-management" class="doc-section mb-5">
+                        <h4 class="text-success mb-3">
+                            <i class="bi bi-stop-circle me-2"></i>
+                            Duruş Yönetimi
+                        </h4>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <h6 class="card-title">
+                                            <i class="bi bi-plus-circle text-success me-2"></i>
+                                            Duruş Kaydı Ekleme
+                                        </h6>
+                                        <ul class="small">
+                                            <li>Ana menüden "Duruş Ekle" seçeneğini tıklayın</li>
+                                            <li>Duruş türünü seçin (Bakım/Arıza)</li>
+                                            <li>Tarih ve zaman bilgilerini girin</li>
+                                            <li>Birim, lokasyon ve cihaz seçin</li>
+                                            <li>Açıklama ve yapılan işi detaylandırın</li>
+                                            <li>Öncelik seviyesini belirleyin</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <h6 class="card-title">
+                                            <i class="bi bi-flag text-warning me-2"></i>
+                                            Öncelik Seviyeleri
+                                        </h6>
+                                        <ul class="small">
+                                            <li><span class="badge bg-success">Düşük:</span> Rutin bakım işlemleri</li>
+                                            <li><span class="badge bg-info">Normal:</span> Standart duruşlar</li>
+                                            <li><span class="badge bg-warning">Yüksek:</span> Acil müdahale</li>
+                                            <li><span class="badge bg-danger">Kritik:</span> Üretimi etkiler</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reports Section -->
+                    <div id="reports-analytics" class="doc-section mb-5">
+                        <h4 class="text-info mb-3">
+                            <i class="bi bi-graph-up me-2"></i>
+                            Raporlar ve Analiz
+                        </h4>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Rapor Türü</th>
+                                        <th>Açıklama</th>
+                                        <th>Erişim</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><i class="bi bi-calendar-day text-primary me-2"></i>Günlük Rapor</td>
+                                        <td>Günlük duruş özeti ve performans metrikleri</td>
+                                        <td><span class="badge bg-primary">Otomatik Email</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><i class="bi bi-calendar-week text-success me-2"></i>Haftalık Rapor</td>
+                                        <td>Haftalık trend analizi ve karşılaştırma</td>
+                                        <td><span class="badge bg-success">Pazartesi</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><i class="bi bi-file-pdf text-danger me-2"></i>PDF Rapor</td>
+                                        <td>Detaylı analiz raporları ve grafikler</td>
+                                        <td><span class="badge bg-danger">Manuel İndirme</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><i class="bi bi-graph-up-arrow text-info me-2"></i>İstatistikler</td>
+                                        <td>Interaktif grafikler ve real-time veriler</td>
+                                        <td><span class="badge bg-info">Anlık</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Admin Section -->
+                    <div id="admin-panel" class="doc-section">
+                        <h4 class="text-warning mb-3">
+                            <i class="bi bi-gear-fill me-2"></i>
+                            Yönetim Paneli
+                        </h4>
+                        
+                        <div class="alert alert-warning">
+                            <i class="bi bi-shield-exclamation me-2"></i>
+                            <strong>Not:</strong> Bu bölümdeki özellikler sadece admin yetkisine sahip kullanıcılar tarafından erişilebilir.
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-4">
+                                <h6><i class="bi bi-people text-primary me-2"></i>Kullanıcı Yönetimi</h6>
+                                <ul class="small">
+                                    <li>Yeni kullanıcı ekleme</li>
+                                    <li>Yetki düzeylerini ayarlama</li>
+                                    <li>Kullanıcı aktivite takibi</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <h6><i class="bi bi-building text-success me-2"></i>Sistem Tanımları</h6>
+                                <ul class="small">
+                                    <li>Birim ve lokasyon tanımlama</li>
+                                    <li>Cihaz kayıt sistemi</li>
+                                    <li>Kategori yönetimi</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <h6><i class="bi bi-envelope text-info me-2"></i>Email Ayarları</h6>
+                                <ul class="small">
+                                    <li>SMTP server konfigürasyonu</li>
+                                    <li>Template düzenlemesi</li>
+                                    <li>Bildirim zamanlaması</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video Tutorials Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-play-btn me-2"></i>
+                        Video Eğitimler
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center">
+                            <div class="mb-3">
+                                <i class="bi bi-play-circle-fill text-primary" style="font-size: 3rem;"></i>
+                            </div>
+                            <h6>Sisteme Giriş</h6>
+                            <p class="small text-muted">Temel kullanım rehberi</p>
+                            <button class="btn btn-outline-primary btn-sm" onclick="playTutorial('intro')">
+                                <i class="bi bi-play me-1"></i>İzle
+                            </button>
+                        </div>
+                        
+                        <div class="col-md-4 text-center">
+                            <div class="mb-3">
+                                <i class="bi bi-play-circle-fill text-success" style="font-size: 3rem;"></i>
+                            </div>
+                            <h6>Duruş Kayıt İşlemi</h6>
+                            <p class="small text-muted">Adım adım kayıt rehberi</p>
+                            <button class="btn btn-outline-success btn-sm" onclick="playTutorial('stopping')">
+                                <i class="bi bi-play me-1"></i>İzle
+                            </button>
+                        </div>
+                        
+                        <div class="col-md-4 text-center">
+                            <div class="mb-3">
+                                <i class="bi bi-play-circle-fill text-info" style="font-size: 3rem;"></i>
+                            </div>
+                            <h6>Rapor Oluşturma</h6>
+                            <p class="small text-muted">Analiz ve raporlama</p>
+                            <button class="btn btn-outline-info btn-sm" onclick="playTutorial('reports')">
+                                <i class="bi bi-play me-1"></i>İzle
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Download Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-download me-2"></i>
+                        İndirilebilir Dökümanlar
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <i class="bi bi-file-pdf-fill text-danger mb-2" style="font-size: 2rem;"></i>
+                                <h6>Kullanım Kılavuzu</h6>
+                                <button class="btn btn-outline-danger btn-sm" onclick="downloadPDF('kullanim-kilavuzu')">
+                                    <i class="bi bi-download me-1"></i>PDF İndir
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <i class="bi bi-file-word-fill text-primary mb-2" style="font-size: 2rem;"></i>
+                                <h6>Hızlı Başlangıç</h6>
+                                <button class="btn btn-outline-primary btn-sm" onclick="downloadPDF('hizli-baslangic')">
+                                    <i class="bi bi-download me-1"></i>DOCX İndir
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <i class="bi bi-file-spreadsheet-fill text-success mb-2" style="font-size: 2rem;"></i>
+                                <h6>Rapor Şablonu</h6>
+                                <button class="btn btn-outline-success btn-sm" onclick="downloadPDF('rapor-sablonu')">
+                                    <i class="bi bi-download me-1"></i>XLSX İndir
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <i class="bi bi-file-code-fill text-warning mb-2" style="font-size: 2rem;"></i>
+                                <h6>API Dökümanı</h6>
+                                <button class="btn btn-outline-warning btn-sm" onclick="downloadPDF('api-dokuman')">
+                                    <i class="bi bi-download me-1"></i>JSON İndir
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Documentation search functionality
+function searchDocumentation() {
+    const searchTerm = document.getElementById('docSearch').value.toLowerCase();
+    const docCategories = document.querySelectorAll('.doc-category');
+    const docItems = document.querySelectorAll('.doc-item');
+    
+    if (searchTerm === '') {
+        // Show all categories and items
+        docCategories.forEach(category => category.style.display = 'block');
+        docItems.forEach(item => item.style.display = 'block');
+        return;
+    }
+    
+    // Hide all categories first
+    docCategories.forEach(category => category.style.display = 'none');
+    
+    // Show matching items and their parent categories
+    docItems.forEach(item => {
+        const title = item.getAttribute('data-title');
+        const parentCategory = item.closest('.doc-category');
+        
+        if (title.includes(searchTerm)) {
+            item.style.display = 'block';
+            parentCategory.style.display = 'block';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+    
+    // Also check category titles
+    docCategories.forEach(category => {
+        const categoryTitle = category.getAttribute('data-category');
+        if (categoryTitle.includes(searchTerm)) {
+            category.style.display = 'block';
+            // Show all items in this category
+            category.querySelectorAll('.doc-item').forEach(item => {
+                item.style.display = 'block';
+            });
+        }
+    });
+}
+
+function clearSearch() {
+    document.getElementById('docSearch').value = '';
+    searchDocumentation();
+}
+
+// Smooth scroll to sections
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+            target.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+    });
+});
+
+// Video tutorial player
+function playTutorial(tutorialType) {
+    const tutorials = {
+        intro: 'Bu tutorial henüz hazırlanmaktadır.',
+        stopping: 'Duruş kayıt işlemi için video tutorial yakında eklenecektir.',
+        reports: 'Rapor oluşturma videosu hazırlanmaktadır.'
+    };
+    
+    showToast(tutorials[tutorialType] || 'Tutorial bulunamadı.', 'info');
+}
+
+// Download functions
+function downloadPDF(docType) {
+    const docs = {
+        'kullanim-kilavuzu': 'Kullanım kılavuzu PDF dosyası hazırlanmaktadır.',
+        'hizli-baslangic': 'Hızlı başlangıç rehberi hazırlanmaktadır.',
+        'rapor-sablonu': 'Rapor şablonu hazırlanmaktadır.',
+        'api-dokuman': 'API dökümanı hazırlanmaktadır.'
+    };
+    
+    showToast(docs[docType] || 'Döküman bulunamadı.', 'info');
+}
+
+// Search on Enter key
+document.getElementById('docSearch').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        searchDocumentation();
+    }
+});
+
+// Highlight active section on scroll
+window.addEventListener('scroll', function() {
+    const sections = document.querySelectorAll('.doc-section');
+    const quickNavLinks = document.querySelectorAll('[href^="#"]');
+    
+    let currentSection = '';
+    
+    sections.forEach(section => {
+        const rect = section.getBoundingClientRect();
+        if (rect.top <= 100 && rect.bottom >= 100) {
+            currentSection = section.id;
+        }
+    });
+    
+    quickNavLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === '#' + currentSection) {
+            link.classList.add('active');
+        }
+    });
+});
+function showToast(message, type = 'info') {
+    // Simple alert as fallback
+    alert(message);
+}
+
+</script>
+{% endblock %}

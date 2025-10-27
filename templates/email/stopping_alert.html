@@ -1,0 +1,139 @@
+<!-- templates/email/stopping_alert.html - Duruş Uyarısı Email Template -->
+{% extends "email/base.html" %}
+
+{% block title %}Duruş Uyarısı - {{ stopping.unit.name if stopping.unit else 'Bilinmeyen Birim' }}{% endblock %}
+
+{% block subtitle %}Duruş Uyarı Sistemi{% endblock %}
+
+{% block content %}
+    <!-- Uyarı Seviyesi Banner -->
+    <div class="alert alert-{{ severity }}">
+        <strong>⚠️ DURUŞ UYARISI</strong><br>
+        {% if severity == 'high' %}
+            Yüksek öncelikli duruş tespit edildi.
+        {% elif severity == 'medium' %}
+            Orta öncelikli duruş tespit edildi.
+        {% else %}
+            Duruş bildirimini takip edin.
+        {% endif %}
+    </div>
+
+    <!-- Duruş Bilgileri -->
+    <h2 style="color: #2c3e50; margin-bottom: 20px;">Duruş Detayları</h2>
+
+    <table class="content-table">
+        <tr>
+            <td class="label">Tarih</td>
+            <td class="value">{{ stopping.date.strftime('%d.%m.%Y') }}</td>
+        </tr>
+        <tr>
+            <td class="label">Vardiya</td>
+            <td class="value">{{ stopping.shift_info.shift if stopping.shift_info else '-' }}</td>
+        </tr>
+        <tr>
+            <td class="label">Duruş Türü</td>
+            <td class="value">
+                <strong style="color: {% if stopping.stop_type == 'Arıza' %}#e74c3c{% else %}#3498db{% endif %};">
+                    {{ stopping.stop_type }}
+                </strong>
+            </td>
+        </tr>
+        <tr>
+            <td class="label">Başlangıç</td>
+            <td class="value">{{ stopping.start_time.strftime('%H:%M') }}</td>
+        </tr>
+        <tr>
+            <td class="label">Bitiş</td>
+            <td class="value">{{ stopping.end_time.strftime('%H:%M') }}</td>
+        </tr>
+        <tr>
+            <td class="label">Süre</td>
+            <td class="value">
+                <strong>{{ stopping.duration_formatted }}</strong>
+                {% if stopping.duration and stopping.duration > 120 %}
+                    <span style="color: #e74c3c; font-weight: bold;">(Uzun Süreli)</span>
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">Birim</td>
+            <td class="value">{{ stopping.unit.name if stopping.unit else '-' }}</td>
+        </tr>
+        <tr>
+            <td class="label">Lokasyon</td>
+            <td class="value">{{ stopping.location.name if stopping.location else '-' }}</td>
+        </tr>
+        <tr>
+            <td class="label">Cihaz</td>
+            <td class="value">{{ stopping.device.name if stopping.device else '-' }}</td>
+        </tr>
+        <tr>
+            <td class="label">Açıklama</td>
+            <td class="value">{{ stopping.description or 'Belirtilmemiş' }}</td>
+        </tr>
+        <tr>
+            <td class="label">Yapılan İş</td>
+            <td class="value">{{ stopping.work_done or 'Belirtilmemiş' }}</td>
+        </tr>
+        <tr>
+            <td class="label">Öncelik</td>
+            <td class="value">
+                {% if stopping.priority == 'critical' %}
+                    <span style="color: #e74c3c; font-weight: bold;">Kritik</span>
+                {% elif stopping.priority == 'high' %}
+                    <span style="color: #f39c12; font-weight: bold;">Yüksek</span>
+                {% elif stopping.priority == 'normal' %}
+                    Normal
+                {% else %}
+                    Düşük
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">Kaydeden</td>
+            <td class="value">{{ stopping.entered_by_user.full_name if stopping.entered_by_user else 'Bilinmiyor' }}</td>
+        </tr>
+    </table>
+
+    <!-- Hızlı Eylemler -->
+    <div style="margin: 30px 0; text-align: center;">
+        <h3 style="color: #2c3e50; margin-bottom: 15px;">Hızlı Eylemler</h3>
+
+        <a href="http://127.0.0.1:5000/show-stoppings" class="btn" style="display: inline-block; padding: 12px 30px; background-color: #3498db; color: #ffffff; text-decoration: none; border-radius: 6px; margin: 5px;">
+            📋 Vardiya Defteri
+        </a>
+
+        <a href="http://127.0.0.1:5000/reports" class="btn" style="display: inline-block; padding: 12px 30px; background-color: #6c757d; color: #ffffff; text-decoration: none; border-radius: 6px; margin: 5px;">
+            📊 Raporlar
+        </a>
+
+        {% if stopping.unit %}
+        <a href="http://127.0.0.1:5000/admin/list-units" class="btn" style="display: inline-block; padding: 12px 30px; background-color: #f39c12; color: #ffffff; text-decoration: none; border-radius: 6px; margin: 5px;">
+            🏭 {{ stopping.unit.name }} Detayları
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Öneriler -->
+    {% if severity == 'high' %}
+        <div class="alert alert-high">
+            <strong>⚡ Acil Müdahale Önerisi:</strong><br>
+            • Bu duruş 4 saatten uzun sürmüştür<br>
+            • Kök neden analizi yapılmalı<br>
+            • Preventif bakım programı gözden geçirilmeli
+        </div>
+    {% elif stopping.stop_type == 'Arıza' %}
+        <div class="alert alert-medium">
+            <strong>🔧 Arıza Müdahale Önerisi:</strong><br>
+            • Teknik ekip bilgilendirilmeli<br>
+            • Arıza kaynağı tespit edilmeli<br>
+            • Benzer arızaları önleyici aksiyonlar alınmalı
+        </div>
+    {% endif %}
+
+    <!-- Zaman Damgası -->
+    <div style="margin-top: 30px; padding: 15px; background-color: #f8f9fa; border-left: 4px solid #3498db; font-size: 14px; color: #6c757d;">
+        <strong>Bu uyarı otomatik olarak oluşturulmuştur.</strong><br>
+        Gönderim Zamanı: {{ timestamp.strftime('%d.%m.%Y %H:%M:%S') }}
+    </div>
+{% endblock %}

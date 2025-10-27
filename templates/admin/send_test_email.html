@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header mb-4">
+                <h1 class="page-title">
+                    <i class="bi bi-send me-2"></i>
+                    Test Email Gönder
+                </h1>
+                <p class="page-description">
+                    Email sistemi test etmek için test mesajları gönderin
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Test Email Formu</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="email_type" class="form-label">Email Türü</label>
+                            <select class="form-select" id="email_type" name="email_type" required>
+                                <option value="">Seçiniz...</option>
+                                <option value="system_alert">Sistem Uyarısı</option>
+                                <option value="daily_report">Günlük Rapor</option>
+                                <option value="stopping_alert">Duruş Uyarısı</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="recipient" class="form-label">Alıcı Email</label>
+                            <input type="email" class="form-control" id="recipient" name="recipient" 
+                                   value="{{ current_user.email }}" required>
+                            <div class="form-text">Test email'i gönderilecek adres</div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-send me-2"></i>Test Email Gönder
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Bilgi
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Sistem Uyarısı:</strong> Genel sistem bildirimi gönderir.</p>
+                    <p><strong>Günlük Rapor:</strong> Günlük özet raporu gönderir.</p>
+                    <p><strong>Duruş Uyarısı:</strong> Duruş bildirimi gönderir.</p>
+                    
+                    <hr>
+                    
+                    <p class="text-muted small">
+                        Test email'leri sistem ayarlarınızı kontrol etmek için kullanılır.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

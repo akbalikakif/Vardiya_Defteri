@@ -1,0 +1,790 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header mb-4">
+                <h1 class="page-title">
+                    <i class="bi bi-gear me-2"></i>
+                    Kullanıcı Ayarları
+                </h1>
+                <p class="page-description">
+                    Profil bilgilerinizi ve sistem tercihlerinizi yönetin
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Settings Navigation -->
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="bi bi-list me-2"></i>
+                        Ayar Kategorileri
+                    </h6>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="#profile" class="list-group-item list-group-item-action active" onclick="switchTab('profile')">
+                        <i class="bi bi-person me-2"></i>
+                        Profil Bilgileri
+                    </a>
+                    <a href="#security" class="list-group-item list-group-item-action" onclick="switchTab('security')">
+                        <i class="bi bi-shield-lock me-2"></i>
+                        Güvenlik
+                    </a>
+                    <a href="#notifications" class="list-group-item list-group-item-action" onclick="switchTab('notifications')">
+                        <i class="bi bi-bell me-2"></i>
+                        Bildirimler
+                    </a>
+                    <a href="#preferences" class="list-group-item list-group-item-action" onclick="switchTab('preferences')">
+                        <i class="bi bi-sliders me-2"></i>
+                        Tercihler
+                    </a>
+                    <a href="#system" class="list-group-item list-group-item-action" onclick="switchTab('system')">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Sistem Bilgisi
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Content -->
+        <div class="col-md-9">
+
+            <!-- Profile Settings Tab -->
+            <div id="profile-tab" class="settings-tab">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-person me-2"></i>
+                            Profil Bilgileri
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="{{ url_for('main.update_user_profile') }}" id="profileForm">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="username" class="form-label">Kullanıcı Adı</label>
+                                        <input type="text" class="form-control" id="username"
+                                               value="{{ current_user.username }}" readonly>
+                                        <div class="form-text">Kullanıcı adı değiştirilemez</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="email" class="form-label">Email Adresi</label>
+                                        <input type="email" class="form-control" id="email" name="email"
+                                               value="{{ current_user.email or '' }}"
+                                               placeholder="ornek@email.com">
+                                        <div class="form-text">Bildirimler bu adrese gönderilecektir</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="role" class="form-label">Kullanıcı Rolü</label>
+                                        <input type="text" class="form-control" id="role"
+                                               value="{{ current_user.role.title() }}" readonly>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="created_at" class="form-label">Hesap Oluşturma</label>
+                                        <input type="text" class="form-control" id="created_at"
+                                               value="{{ current_user.created_at.strftime('%d.%m.%Y') if current_user.created_at else 'Bilinmiyor' }}" readonly>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="text-end">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check me-1"></i>
+                                    Profil Güncelle
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Settings Tab -->
+            <div id="security-tab" class="settings-tab" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-shield-lock me-2"></i>
+                            Güvenlik Ayarları
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="{{ url_for('main.update_user_profile') }}" id="securityForm">
+                            <div class="mb-4">
+                                <h6 class="mb-3">Şifre Değiştirme</h6>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="current_password" class="form-label">Mevcut Şifre</label>
+                                            <input type="password" class="form-control" id="current_password"
+                                                   name="current_password" autocomplete="current-password">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="new_password" class="form-label">Yeni Şifre</label>
+                                            <input type="password" class="form-control" id="new_password"
+                                                   name="new_password" autocomplete="new-password">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="confirm_password" class="form-label">Şifre Tekrar</label>
+                                            <input type="password" class="form-control" id="confirm_password"
+                                                   name="confirm_password" autocomplete="new-password">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="alert alert-info">
+                                    <i class="bi bi-info-circle me-2"></i>
+                                    <strong>Güvenlik İpuçları:</strong>
+                                    <ul class="mb-0 mt-2">
+                                        <li>Şifreniz en az 6 karakter olmalıdır</li>
+                                        <li>Büyük/küçük harf, rakam ve özel karakter kullanın</li>
+                                        <li>Şifrenizi düzenli olarak değiştirin</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <!-- Login History -->
+                            <div class="mb-4">
+                                <h6 class="mb-3">Son Giriş Kayıtları</h6>
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Tarih</th>
+                                                <th>IP Adresi</th>
+                                                <th>Tarayıcı</th>
+                                                <th>Durum</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for login in login_history %}
+                                            <tr>
+                                                <td>{{ login.date }}</td>
+                                                <td><code>{{ login.ip }}</code></td>
+                                                <td>{{ login.browser }}</td>
+                                                <td><span class="badge bg-success">Başarılı</span></td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="text-end">
+                                <button type="submit" class="btn btn-warning">
+                                    <i class="bi bi-shield-check me-1"></i>
+                                    Güvenlik Ayarları Güncelle
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notifications Settings Tab -->
+            <div id="notifications-tab" class="settings-tab" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-bell me-2"></i>
+                            Bildirim Tercihleri
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="{{ url_for('main.update_user_profile') }}" id="notificationsForm">
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6 class="mb-3">Email Bildirimleri</h6>
+
+                                    <div class="form-check form-switch mb-3">
+                                        <input class="form-check-input" type="checkbox" id="email_enabled"
+                                               name="email_enabled" {{ 'checked' if notification_settings.email_enabled else '' }}>
+                                        <label class="form-check-label" for="email_enabled">
+                                            Email bildirimlerini etkinleştir
+                                        </label>
+                                    </div>
+
+                                    <div class="form-check form-switch mb-3">
+                                        <input class="form-check-input" type="checkbox" id="daily_report"
+                                               name="daily_report" {{ 'checked' if notification_settings.daily_report else '' }}>
+                                        <label class="form-check-label" for="daily_report">
+                                            Günlük raporlar gönder
+                                        </label>
+                                    </div>
+
+                                    <div class="form-check form-switch mb-3">
+                                        <input class="form-check-input" type="checkbox" id="weekly_report"
+                                               name="weekly_report" {{ 'checked' if notification_settings.weekly_report else '' }}>
+                                        <label class="form-check-label" for="weekly_report">
+                                            Haftalık raporlar gönder
+                                        </label>
+                                    </div>
+
+                                    <div class="form-check form-switch mb-3">
+                                        <input class="form-check-input" type="checkbox" id="stopping_alerts"
+                                               name="stopping_alerts" {{ 'checked' if notification_settings.stopping_alerts else '' }}>
+                                        <label class="form-check-label" for="stopping_alerts">
+                                            Duruş uyarıları gönder
+                                        </label>
+                                    </div>
+
+                                    <div class="form-check form-switch mb-3">
+                                        <input class="form-check-input" type="checkbox" id="system_alerts"
+                                               name="system_alerts" {{ 'checked' if notification_settings.system_alerts else '' }}>
+                                        <label class="form-check-label" for="system_alerts">
+                                            Sistem uyarıları gönder
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <h6 class="mb-3">Bildirim Ayarları</h6>
+
+                                    <div class="mb-3">
+                                        <label for="stopping_duration_threshold" class="form-label">
+                                            Duruş Süresi Eşiği (dakika)
+                                        </label>
+                                        <input type="number" class="form-control" id="stopping_duration_threshold"
+                                               name="stopping_duration_threshold" min="1" max="1440"
+                                               value="{{ notification_settings.stopping_duration_threshold or 60 }}">
+                                        <div class="form-text">Bu süreden uzun duruşlar için uyarı gönderilir</div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="alert_frequency" class="form-label">Uyarı Sıklığı</label>
+                                        <select class="form-select" id="alert_frequency" name="alert_frequency">
+                                            <option value="immediate" {{ 'selected' if notification_settings.alert_frequency == 'immediate' else '' }}>
+                                                Anında
+                                            </option>
+                                            <option value="hourly" {{ 'selected' if notification_settings.alert_frequency == 'hourly' else '' }}>
+                                                Saatlik
+                                            </option>
+                                            <option value="daily" {{ 'selected' if notification_settings.alert_frequency == 'daily' else '' }}>
+                                                Günlük
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <div class="card bg-light">
+                                        <div class="card-body">
+                                            <h6 class="card-title">
+                                                <i class="bi bi-moon me-2"></i>
+                                                Sessiz Saatler
+                                            </h6>
+                                            <div class="row">
+                                                <div class="col-6">
+                                                    <label for="quiet_start" class="form-label">Başlangıç</label>
+                                                    <input type="time" class="form-control" id="quiet_start"
+                                                           value="22:00">
+                                                </div>
+                                                <div class="col-6">
+                                                    <label for="quiet_end" class="form-label">Bitiş</label>
+                                                    <input type="time" class="form-control" id="quiet_end"
+                                                           value="07:00">
+                                                </div>
+                                            </div>
+                                            <div class="form-text mt-2">Bu saatler arasında bildirim gönderilmez</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="text-end mt-4">
+                                <button type="button" class="btn btn-outline-secondary me-2" onclick="testNotification()">
+                                    <i class="bi bi-bell me-1"></i>
+                                    Test Bildirimi Gönder
+                                </button>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="bi bi-check me-1"></i>
+                                    Bildirim Ayarları Güncelle
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preferences Settings Tab -->
+            <div id="preferences-tab" class="settings-tab" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-sliders me-2"></i>
+                            Kullanıcı Tercihleri
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="mb-3">Arayüz Ayarları</h6>
+
+                                <div class="mb-3">
+                                    <label for="theme" class="form-label">Tema</label>
+                                    <select class="form-select" id="theme" onchange="changeTheme()">
+                                        <option value="light" selected>Açık Tema</option>
+                                        <option value="dark">Koyu Tema</option>
+                                        <option value="auto">Sistem Teması</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="language" class="form-label">Dil</label>
+                                    <select class="form-select" id="language">
+                                        <option value="tr" selected>Türkçe</option>
+                                        <option value="en">English</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="timezone" class="form-label">Saat Dilimi</label>
+                                    <select class="form-select" id="timezone">
+                                        <option value="Europe/Istanbul" selected>İstanbul (GMT+3)</option>
+                                        <option value="UTC">UTC (GMT+0)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <h6 class="mb-3">Sayfa Ayarları</h6>
+
+                                <div class="mb-3">
+                                    <label for="records_per_page" class="form-label">Sayfa Başına Kayıt</label>
+                                    <select class="form-select" id="records_per_page">
+                                        <option value="10">10</option>
+                                        <option value="20" selected>20</option>
+                                        <option value="50">50</option>
+                                        <option value="100">100</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="default_date_range" class="form-label">Varsayılan Tarih Aralığı</label>
+                                    <select class="form-select" id="default_date_range">
+                                        <option value="7" selected>Son 7 Gün</option>
+                                        <option value="30">Son 30 Gün</option>
+                                        <option value="90">Son 3 Ay</option>
+                                        <option value="365">Son 1 Yıl</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" id="auto_refresh" checked>
+                                    <label class="form-check-label" for="auto_refresh">
+                                        Otomatik sayfa yenileme
+                                    </label>
+                                </div>
+
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" id="show_tooltips" checked>
+                                    <label class="form-check-label" for="show_tooltips">
+                                        Yardım ipuçlarını göster
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-end mt-4">
+                            <button type="button" class="btn btn-outline-secondary me-2" onclick="resetPreferences()">
+                                <i class="bi bi-arrow-clockwise me-1"></i>
+                                Varsayılan Ayarlar
+                            </button>
+                            <button type="button" class="btn btn-info" onclick="savePreferences()">
+                                <i class="bi bi-check me-1"></i>
+                                Tercihleri Kaydet
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Info Tab -->
+            <div id="system-tab" class="settings-tab" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Sistem Bilgileri
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="mb-3">Uygulama Bilgileri</h6>
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <tbody>
+                                            <tr>
+                                                <td><strong>Uygulama:</strong></td>
+                                                <td>{{ PROJECT_NAME }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Versiyon:</strong></td>
+                                                <td><span class="badge bg-info">v1.1.0</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Derleme:</strong></td>
+                                                <td>2024.08.31</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Sunucu:</strong></td>
+                                                <td>Flask 2.3.3</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <h6 class="mb-3">Tarayıcı Bilgileri</h6>
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <tbody>
+                                            <tr>
+                                                <td><strong>User Agent:</strong></td>
+                                                <td><small id="userAgent">-</small></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Çözünürlük:</strong></td>
+                                                <td id="screenRes">-</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Zaman Dilimi:</strong></td>
+                                                <td id="timezone">-</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Dil:</strong></td>
+                                                <td id="browserLang">-</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <!-- System Status -->
+                        <div class="row">
+                            <div class="col-12">
+                                <h6 class="mb-3">Sistem Durumu</h6>
+                                <div id="systemStatus" class="d-flex justify-content-center">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Yükleniyor...</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-end mt-4">
+                            <button type="button" class="btn btn-outline-primary" onclick="refreshSystemInfo()">
+                                <i class="bi bi-arrow-clockwise me-1"></i>
+                                Bilgileri Yenile
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+// Tab switching functionality
+function switchTab(tabName) {
+    // Hide all tabs
+    document.querySelectorAll('.settings-tab').forEach(tab => {
+        tab.style.display = 'none';
+    });
+
+    // Remove active class from all nav items
+    document.querySelectorAll('.list-group-item').forEach(item => {
+        item.classList.remove('active');
+    });
+
+    // Show selected tab
+    document.getElementById(tabName + '-tab').style.display = 'block';
+
+    // Add active class to selected nav item
+    event.target.classList.add('active');
+}
+
+// Theme change functionality
+function changeTheme() {
+    const theme = document.getElementById('theme').value;
+
+    if (theme === 'dark') {
+        document.body.setAttribute('data-bs-theme', 'dark');
+    } else if (theme === 'light') {
+        document.body.removeAttribute('data-bs-theme');
+    } else {
+        // Auto theme based on system preference
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.body.setAttribute('data-bs-theme', 'dark');
+        } else {
+            document.body.removeAttribute('data-bs-theme');
+        }
+    }
+
+    localStorage.setItem('theme', theme);
+    showToast('Tema değiştirildi', 'success');
+}
+
+// Test notification
+function testNotification() {
+    fetch('{{ url_for("main.send_test_notification") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast('Test bildirimi gönderildi!', 'success');
+        } else {
+            showToast('Test bildirimi gönderilemedi: ' + data.message, 'error');
+        }
+    })
+    .catch(error => {
+        showToast('Test bildirimi sırasında hata oluştu', 'error');
+    });
+}
+
+// Save preferences
+function savePreferences() {
+    const preferences = {
+        theme: document.getElementById('theme').value,
+        language: document.getElementById('language').value,
+        timezone: document.getElementById('timezone').value,
+        records_per_page: document.getElementById('records_per_page').value,
+        default_date_range: document.getElementById('default_date_range').value,
+        auto_refresh: document.getElementById('auto_refresh').checked,
+        show_tooltips: document.getElementById('show_tooltips').checked
+    };
+
+    localStorage.setItem('userPreferences', JSON.stringify(preferences));
+    showToast('Tercihler kaydedildi!', 'success');
+}
+
+// Reset preferences
+function resetPreferences() {
+    if (confirm('Tüm tercihleri varsayılan ayarlara döndürmek istediğinizden emin misiniz?')) {
+        localStorage.removeItem('userPreferences');
+        localStorage.removeItem('theme');
+
+        // Reset form values
+        document.getElementById('theme').value = 'light';
+        document.getElementById('language').value = 'tr';
+        document.getElementById('timezone').value = 'Europe/Istanbul';
+        document.getElementById('records_per_page').value = '20';
+        document.getElementById('default_date_range').value = '7';
+        document.getElementById('auto_refresh').checked = true;
+        document.getElementById('show_tooltips').checked = true;
+
+        changeTheme();
+        showToast('Tercihler sıfırlandı!', 'info');
+    }
+}
+
+// Load browser and system info
+function loadSystemInfo() {
+    document.getElementById('userAgent').textContent = navigator.userAgent;
+    document.getElementById('screenRes').textContent = screen.width + ' x ' + screen.height;
+    document.getElementById('timezone').textContent = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    document.getElementById('browserLang').textContent = navigator.language;
+}
+
+// Refresh system status
+function refreshSystemInfo() {
+    const statusDiv = document.getElementById('systemStatus');
+    statusDiv.innerHTML = '<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Yükleniyor...</span></div>';
+
+    fetch('{{ url_for("main.system_status") }}')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const status = data.data;
+                statusDiv.innerHTML = `
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <div class="card bg-success text-white">
+                                <div class="card-body">
+                                    <h6>Veritabanı</h6>
+                                    <p class="mb-0">${status.database_status}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-info text-white">
+                                <div class="card-body">
+                                    <h6>Email Servisi</h6>
+                                    <p class="mb-0">${status.email_service}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-warning text-white">
+                                <div class="card-body">
+                                    <h6>Aktif Kullanıcı</h6>
+                                    <p class="mb-0">${status.active_users}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-primary text-white">
+                                <div class="card-body">
+                                    <h6>Sistem Sürümü</h6>
+                                    <p class="mb-0">${status.system_version}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row text-center mt-3">
+                        <div class="col-md-3">
+                            <small class="text-muted">Çalışma Süresi</small>
+                            <h6>${status.uptime}</h6>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">Toplam Kayıt</small>
+                            <h6>${status.total_records}</h6>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">Disk Kullanımı</small>
+                            <h6>${status.disk_usage}</h6>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">Bellek Kullanımı</small>
+                            <h6>${status.memory_usage}</h6>
+                        </div>
+                    </div>
+                `;
+            } else {
+                statusDiv.innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Sistem durumu alınamadı: ${data.message}
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            statusDiv.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Sistem durumu yüklenirken hata oluştu
+                </div>
+            `;
+        });
+}
+
+// Password validation
+document.getElementById('confirm_password').addEventListener('input', function() {
+    const newPassword = document.getElementById('new_password').value;
+    const confirmPassword = this.value;
+
+    if (newPassword && confirmPassword) {
+        if (newPassword === confirmPassword) {
+            this.classList.remove('is-invalid');
+            this.classList.add('is-valid');
+        } else {
+            this.classList.remove('is-valid');
+            this.classList.add('is-invalid');
+        }
+    }
+});
+
+// Form validation
+document.getElementById('securityForm').addEventListener('submit', function(e) {
+    const currentPassword = document.getElementById('current_password').value;
+    const newPassword = document.getElementById('new_password').value;
+    const confirmPassword = document.getElementById('confirm_password').value;
+
+    if (newPassword && newPassword !== confirmPassword) {
+        e.preventDefault();
+        showToast('Şifreler eşleşmiyor!', 'error');
+        return;
+    }
+
+    if (newPassword && newPassword.length < 6) {
+        e.preventDefault();
+        showToast('Yeni şifre en az 6 karakter olmalıdır!', 'error');
+        return;
+    }
+});
+
+// Load saved preferences
+function loadPreferences() {
+    const saved = localStorage.getItem('userPreferences');
+    if (saved) {
+        const preferences = JSON.parse(saved);
+
+        Object.keys(preferences).forEach(key => {
+            const element = document.getElementById(key);
+            if (element) {
+                if (element.type === 'checkbox') {
+                    element.checked = preferences[key];
+                } else {
+                    element.value = preferences[key];
+                }
+            }
+        });
+    }
+
+    // Load theme
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme) {
+        document.getElementById('theme').value = savedTheme;
+        changeTheme();
+    }
+}
+
+// Initialize page
+document.addEventListener('DOMContentLoaded', function() {
+    loadSystemInfo();
+    loadPreferences();
+    refreshSystemInfo();
+
+    // Auto-refresh system status every 30 seconds
+    setInterval(refreshSystemInfo, 30000);
+});
+
+// Handle URL hash for direct tab access
+if (window.location.hash) {
+    const tabName = window.location.hash.substring(1);
+    if (['profile', 'security', 'notifications', 'preferences', 'system'].includes(tabName)) {
+        setTimeout(() => switchTab(tabName), 100);
+    }
+}
+
+// Update URL hash when tab changes
+document.querySelectorAll('.list-group-item').forEach(item => {
+    item.addEventListener('click', function() {
+        const href = this.getAttribute('href');
+        if (href && href.startsWith('#')) {
+            window.location.hash = href;
+        }
+    });
+});
+</script>
+{% endblock %}

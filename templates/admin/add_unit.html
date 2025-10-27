@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+
+{% block styles %}
+<style>
+    .form-header {
+        background: linear-gradient(135deg, #f39c12, #e67e22);
+        color: white;
+        padding: 2rem 0;
+        margin: -30px -30px 30px -30px;
+        border-radius: 0 0 20px 20px;
+    }
+
+    .form-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-container {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        padding: 2rem;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group-full {
+        grid-column: 1 / -1;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .form-label .required {
+        color: #e74c3c;
+        margin-left: 3px;
+    }
+
+    .form-control {
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        border-color: #f39c12;
+        box-shadow: 0 0 0 3px rgba(243, 156, 18, 0.1);
+        outline: none;
+    }
+
+    .form-control.is-invalid {
+        border-color: #dc3545;
+    }
+
+    .invalid-feedback {
+        color: #dc3545;
+        font-size: 0.8rem;
+        margin-top: 0.25rem;
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, #f39c12, #e67e22);
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(243, 156, 18, 0.3);
+        color: white;
+    }
+
+    .btn-cancel {
+        background: #6c757d;
+        color: white;
+        text-decoration: none;
+        padding: 1rem 2rem;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: 500;
+        display: inline-block;
+        text-align: center;
+        transition: all 0.3s ease;
+        margin-right: 1rem;
+    }
+
+    .btn-cancel:hover {
+        background: #5a6268;
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    .button-group {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .info-box {
+        background: linear-gradient(135deg, rgba(243, 156, 18, 0.1), rgba(230, 126, 34, 0.1));
+        border: 1px solid rgba(243, 156, 18, 0.2);
+        border-radius: 10px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .info-title {
+        font-weight: 600;
+        color: #f39c12;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .button-group {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Form Header -->
+<div class="form-header">
+    <div class="container">
+        <h1 class="form-title">
+            <i class="bi bi-building me-3"></i>
+            Birim Ekle
+        </h1>
+        <p style="opacity: 0.9; font-size: 1rem;">
+            <i class="bi bi-info-circle"></i>
+            Yeni üretim birimi oluşturun
+        </p>
+    </div>
+</div>
+
+<div class="form-container">
+    <!-- Info Box -->
+    <div class="info-box">
+        <div class="info-title">
+            <i class="bi bi-lightbulb me-2"></i>
+            Birim Ekleme Rehberi
+        </div>
+        <ul style="margin: 0; padding-left: 1.2rem;">
+            <li>Birim kodu benzersiz olmalıdır (örn: UN01, KE02)</li>
+            <li>Birim adı açıklayıcı olmalıdır</li>
+            <li>Görev tanımı birimin sorumluluklarını belirtmelidir</li>
+        </ul>
+    </div>
+
+    <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="form-row">
+            <div class="form-group">
+                {{ form.code.label(class="form-label") }}
+                <span class="required">*</span>
+                {{ form.code(class="form-control" + (" is-invalid" if form.code.errors else "")) }}
+                {% if form.code.errors %}
+                    {% for error in form.code.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+                <small class="text-muted">Örn: UN01, KE02, TR03</small>
+            </div>
+
+            <div class="form-group">
+                {{ form.name.label(class="form-label") }}
+                <span class="required">*</span>
+                {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else "")) }}
+                {% if form.name.errors %}
+                    {% for error in form.name.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+                <small class="text-muted">Birimin tam adı</small>
+            </div>
+        </div>
+
+        <div class="form-group-full">
+            <div class="form-group">
+                {{ form.task.label(class="form-label") }}
+                {{ form.task(class="form-control" + (" is-invalid" if form.task.errors else "")) }}
+                {% if form.task.errors %}
+                    {% for error in form.task.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+                <small class="text-muted">Bu birimin görev ve sorumluluklarını açıklayın</small>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <a href="{{ url_for('admin.list_units') }}" class="btn-cancel">
+                <i class="bi bi-arrow-left me-2"></i>
+                Geri Dön
+            </a>
+            <button type="submit" class="btn-submit">
+                <i class="bi bi-check-circle me-2"></i>
+                Birim Kaydet
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Code field - auto uppercase
+        const codeField = document.querySelector('input[name="code"]');
+        codeField.addEventListener('input', function() {
+            this.value = this.value.toUpperCase();
+        });
+
+        // Form validation
+        document.querySelector('form').addEventListener('submit', function(e) {
+            let isValid = true;
+
+            const requiredFields = ['code', 'name'];
+            requiredFields.forEach(fieldName => {
+                const field = document.querySelector(`[name="${fieldName}"]`);
+                if (!field.value.trim()) {
+                    field.classList.add('is-invalid');
+                    isValid = false;
+                } else {
+                    field.classList.remove('is-invalid');
+                }
+            });
+
+            if (!isValid) {
+                e.preventDefault();
+                alert('Lütfen tüm gerekli alanları doldurun.');
+            }
+        });
+    });
+</script>
+{% endblock %}
