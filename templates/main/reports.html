@@ -1,0 +1,1419 @@
+{% extends "base.html" %}
+
+{% block styles %}
+<style>
+    .reports-header {
+        background: linear-gradient(135deg, #27ae60, #2ecc71);
+        color: white;
+        padding: 2rem 0;
+        margin: -30px -30px 30px -30px;
+        border-radius: 0 0 20px 20px;
+    }
+
+    .reports-title {
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Advanced Filter Panel */
+    .filter-panel {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        margin-bottom: 2rem;
+        overflow: hidden;
+    }
+
+    .filter-header {
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+    }
+
+    .filter-title {
+        font-weight: 600;
+        color: var(--primary-color);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .filter-toggle {
+        transition: transform 0.3s ease;
+    }
+
+    .filter-toggle.collapsed {
+        transform: rotate(-90deg);
+    }
+
+    .filter-body {
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .filter-body.show {
+        display: block;
+    }
+
+    /* Multi-column Filter Layout */
+    .filter-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .filter-label {
+        font-weight: 500;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .form-control, .form-select {
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        outline: none;
+    }
+
+    /* Multi-select styling */
+    .multi-select {
+        position: relative;
+    }
+
+    .multi-select select {
+        appearance: none;
+        background: url("data:image/svg+xml;charset=US-ASCII,<svg viewBox='0 0 4 5' xmlns='http://www.w3.org/2000/svg'><path d='M2 0L0 2h4zm0 5L0 3h4z' fill='%23999'/></svg>") no-repeat right 10px center;
+        background-size: 12px;
+        padding-right: 30px;
+    }
+
+    .selected-count {
+        position: absolute;
+        right: 30px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: var(--accent-color);
+        color: white;
+        padding: 0.1rem 0.4rem;
+        border-radius: 10px;
+        font-size: 0.7rem;
+        display: none;
+    }
+
+    /* Filter Actions */
+    .filter-actions {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .btn-filter {
+        background: linear-gradient(135deg, #3498db, #2980b9);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-filter:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        color: white;
+    }
+
+    .btn-clear {
+        background: #6c757d;
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-clear:hover {
+        background: #5a6268;
+        transform: translateY(-1px);
+    }
+
+    /* Advanced Search */
+    .advanced-search {
+        position: relative;
+        max-width: 300px;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 0.75rem 1rem 0.75rem 2.5rem;
+        border: 2px solid #e9ecef;
+        border-radius: 25px;
+        transition: all 0.3s ease;
+    }
+
+    .search-input:focus {
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        outline: none;
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c757d;
+    }
+
+    .search-suggestions {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        z-index: 1000;
+        display: none;
+        max-height: 200px;
+        overflow-y: auto;
+    }
+
+    .suggestion-item {
+        padding: 0.75rem 1rem;
+        cursor: pointer;
+        border-bottom: 1px solid #f8f9fa;
+        transition: background 0.2s ease;
+    }
+
+    .suggestion-item:hover {
+        background: #f8f9fa;
+    }
+
+    /* Results Section */
+    .results-section {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+
+    .results-header {
+        padding: 1rem 1.5rem;
+        background: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .results-info {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+    }
+
+    .result-count {
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+
+    .result-summary {
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+
+    /* Export & Sort Controls */
+    .controls-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .export-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .btn-export {
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .btn-export.excel {
+        background: #1d7e36;
+        color: white;
+    }
+
+    .btn-export.pdf {
+        background: #dc3545;
+        color: white;
+        position: relative;
+    }
+
+    .btn-export.pdf:hover {
+        background: #c82333;
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    .btn-export.disabled {
+        opacity: 0.6;
+        pointer-events: none;
+    }
+
+    .btn-export:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        color: white;
+    }
+
+    .sort-controls {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .sort-select {
+        padding: 0.25rem 0.5rem;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        font-size: 0.8rem;
+    }
+
+    /* Summary Statistics */
+    .summary-stats {
+        padding: 1rem 1.5rem;
+        background: linear-gradient(135deg, rgba(39, 174, 96, 0.1), rgba(46, 204, 113, 0.1));
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+    }
+
+    .stat-item {
+        text-align: center;
+        padding: 0.5rem;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .stat-number {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--accent-color);
+    }
+
+    .stat-label {
+        font-size: 0.8rem;
+        color: #6c757d;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Enhanced Table */
+    .results-table {
+        width: 100%;
+    }
+
+    .results-table th {
+        background: #f8f9fa;
+        padding: 1rem 0.75rem;
+        font-weight: 600;
+        color: var(--primary-color);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+        cursor: pointer;
+        position: relative;
+    }
+
+    .results-table th:hover {
+        background: #e9ecef;
+    }
+
+    .results-table th.sortable::after {
+        content: "↕";
+        position: absolute;
+        right: 0.5rem;
+        opacity: 0.5;
+    }
+
+    .results-table th.sort-asc::after {
+        content: "↑";
+        opacity: 1;
+    }
+
+    .results-table th.sort-desc::after {
+        content: "↓";
+        opacity: 1;
+    }
+
+    .results-table td {
+        padding: 0.75rem;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        vertical-align: middle;
+    }
+
+    .results-table tbody tr:hover {
+        background-color: rgba(52, 152, 219, 0.02);
+    }
+
+    /* Pagination */
+    .pagination-wrapper {
+        padding: 1rem 1.5rem;
+        background: #f8f9fa;
+        border-top: 1px solid #dee2e6;
+        display: flex;
+        justify-content: between;
+        align-items: center;
+    }
+
+    .pagination {
+        margin: 0;
+    }
+
+    .pagination-info {
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .filter-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .controls-section {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .results-info {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .export-buttons {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .btn-export {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    /* Active Filter Badges */
+    .active-filters {
+        margin-top: 1rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .filter-badge {
+        background: var(--accent-color);
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .filter-badge .remove {
+        cursor: pointer;
+        font-weight: bold;
+        margin-left: 0.25rem;
+    }
+
+    .filter-badge .remove:hover {
+        color: #ffebee;
+    }
+
+    /* PDF Options Modal */
+    #pdfOptionsModal .form-check {
+        margin-bottom: 0.5rem;
+    }
+
+    #pdfOptionsModal .form-check-label {
+        font-size: 0.9rem;
+    }
+
+    .dropdown-menu {
+        min-width: 200px;
+    }
+
+    .dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1rem;
+    }
+
+    .dropdown-item:hover {
+        background-color: #f8f9fa;
+    }
+
+    .dropdown-item i {
+        width: 16px;
+        text-align: center;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="reports-header">
+    <div class="container">
+        <h1 class="reports-title">
+            <i class="bi bi-funnel me-3"></i>
+            Gelişmiş Duruş Raporları
+        </h1>
+        <p style="opacity: 0.9; font-size: 1.1rem;">
+            <i class="bi bi-search"></i>
+            Detaylı filtreleme, analiz ve export işlemleri
+        </p>
+    </div>
+</div>
+
+<!-- Advanced Filter Panel -->
+<div class="filter-panel">
+    <div class="filter-header" data-bs-toggle="collapse" data-bs-target="#filterBody">
+        <div class="filter-title">
+            <i class="bi bi-sliders"></i>
+            Gelişmiş Filtreler
+        </div>
+        <i class="bi bi-chevron-down filter-toggle"></i>
+    </div>
+
+    <div class="filter-body collapse show" id="filterBody">
+        <form method="GET" id="advancedFilterForm">
+            <!-- Basic Filters Row -->
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label class="filter-label">Tarih Aralığı</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                        <input type="date"
+                               name="start_date"
+                               class="form-control"
+                               value="{{ filters.start_date or '' }}"
+                               placeholder="Başlangıç">
+                        <input type="date"
+                               name="end_date"
+                               class="form-control"
+                               value="{{ filters.end_date or '' }}"
+                               placeholder="Bitiş">
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Duruş Türü</label>
+                    <select name="stop_type" class="form-select">
+                        <option value="">Tümü</option>
+                        <option value="Bakım" {{ 'selected' if filters.stop_type == 'Bakım' }}>Bakım</option>
+                        <option value="Arıza" {{ 'selected' if filters.stop_type == 'Arıza' }}>Arıza</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Vardiya</label>
+                    <select name="shift" class="form-select">
+                        <option value="">Tüm Vardiyalar</option>
+                        {% for shift_val, shift_label in filter_options.shifts %}
+                        <option value="{{ shift_val }}" {{ 'selected' if filters.shift == shift_val }}>
+                            {{ shift_label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Öncelik</label>
+                    <select name="priority" class="form-select">
+                        <option value="">Tüm Öncelikler</option>
+                        {% for priority_val, priority_label in filter_options.priorities %}
+                        <option value="{{ priority_val }}" {{ 'selected' if filters.priority == priority_val }}>
+                            {{ priority_label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- Advanced Filters Row -->
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label class="filter-label">Birimler (Çoklu)</label>
+                    <div class="multi-select">
+                        <select name="unit_ids" class="form-select" multiple id="unitSelect">
+                            {% for unit in filter_options.units %}
+                            <option value="{{ unit.id }}" {{ 'selected' if unit.id|string in filters.unit_ids }}>
+                                {{ unit.code }} - {{ unit.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <span class="selected-count" id="unitCount">0</span>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Lokasyonlar (Çoklu)</label>
+                    <div class="multi-select">
+                        <select name="location_ids" class="form-select" multiple id="locationSelect">
+                            {% for location in filter_options.locations %}
+                            <option value="{{ location.id }}" {{ 'selected' if location.id|string in filters.location_ids }}>
+                                {{ location.name }} ({{ location.unit.code }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <span class="selected-count" id="locationCount">0</span>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Cihazlar (Çoklu)</label>
+                    <div class="multi-select">
+                        <select name="device_ids" class="form-select" multiple id="deviceSelect">
+                            {% for device in filter_options.devices %}
+                            <option value="{{ device.id }}" {{ 'selected' if device.id|string in filters.device_ids }}>
+                                {{ device.name }} ({{ device.serial_number }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <span class="selected-count" id="deviceCount">0</span>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Kaydeden Kullanıcı</label>
+                    <select name="entered_by" class="form-select">
+                        <option value="">Tüm Kullanıcılar</option>
+                        {% for user in filter_options.users %}
+                        <option value="{{ user.id }}" {{ 'selected' if filters.entered_by == user.id|string }}>
+                            {{ user.full_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- Duration & Keyword Filters -->
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label class="filter-label">Süre Aralığı (dakika)</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                        <input type="number"
+                               name="min_duration"
+                               class="form-control"
+                               value="{{ filters.min_duration or '' }}"
+                               placeholder="Min"
+                               min="0">
+                        <input type="number"
+                               name="max_duration"
+                               class="form-control"
+                               value="{{ filters.max_duration or '' }}"
+                               placeholder="Max"
+                               min="0">
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Anahtar Kelime Arama</label>
+                    <div class="advanced-search">
+                        <i class="bi bi-search search-icon"></i>
+                        <input type="text"
+                               name="keyword"
+                               class="search-input"
+                               value="{{ filters.keyword or '' }}"
+                               placeholder="Açıklama, cihaz, lokasyon..."
+                               id="keywordInput">
+                        <div class="search-suggestions" id="searchSuggestions"></div>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Sayfa Başına</label>
+                    <select name="per_page" class="form-select">
+                        <option value="20" {{ 'selected' if request.args.get('per_page', '20') == '20' }}>20</option>
+                        <option value="50" {{ 'selected' if request.args.get('per_page') == '50' }}>50</option>
+                        <option value="100" {{ 'selected' if request.args.get('per_page') == '100' }}>100</option>
+                        <option value="200" {{ 'selected' if request.args.get('per_page') == '200' }}>200</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Filter Actions -->
+            <div class="filter-actions">
+                <button type="submit" class="btn-filter">
+                    <i class="bi bi-funnel"></i>
+                    Filtrele
+                </button>
+                <button type="button" class="btn-clear" onclick="clearFilters()">
+                    <i class="bi bi-x-circle"></i>
+                    Temizle
+                </button>
+                <button type="button" class="btn btn-outline-secondary" onclick="saveFilters()">
+                    <i class="bi bi-bookmark"></i>
+                    Filtreyi Kaydet
+                </button>
+                <button type="button" class="btn btn-outline-info" onclick="loadSavedFilters()">
+                    <i class="bi bi-folder"></i>
+                    Kayıtlı Filtreler
+                </button>
+            </div>
+
+            <!-- Active Filter Badges -->
+            {% if filters.start_date or filters.end_date or filters.stop_type or filters.shift or filters.unit_ids or filters.keyword %}
+            <div class="active-filters">
+                <strong>Aktif Filtreler:</strong>
+
+                {% if filters.start_date %}
+                <span class="filter-badge">
+                    Başlangıç: {{ filters.start_date }}
+                    <span class="remove" onclick="removeFilter('start_date')">×</span>
+                </span>
+                {% endif %}
+
+                {% if filters.end_date %}
+                <span class="filter-badge">
+                    Bitiş: {{ filters.end_date }}
+                    <span class="remove" onclick="removeFilter('end_date')">×</span>
+                </span>
+                {% endif %}
+
+                {% if filters.stop_type %}
+                <span class="filter-badge">
+                    Tür: {{ filters.stop_type }}
+                    <span class="remove" onclick="removeFilter('stop_type')">×</span>
+                </span>
+                {% endif %}
+
+                {% if filters.shift %}
+                <span class="filter-badge">
+                    Vardiya: {{ filters.shift }}
+                    <span class="remove" onclick="removeFilter('shift')">×</span>
+                </span>
+                {% endif %}
+
+                {% if filters.unit_ids %}
+                <span class="filter-badge">
+                    {{ filters.unit_ids|length }} Birim
+                    <span class="remove" onclick="removeFilter('unit_ids')">×</span>
+                </span>
+                {% endif %}
+
+                {% if filters.keyword %}
+                <span class="filter-badge">
+                    Arama: "{{ filters.keyword }}"
+                    <span class="remove" onclick="removeFilter('keyword')">×</span>
+                </span>
+                {% endif %}
+            </div>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<!-- Results Section -->
+<div class="results-section">
+    <!-- Results Header with Summary -->
+    <div class="results-header">
+        <div class="results-info">
+            <div class="result-count">
+                <i class="bi bi-list-ol me-2"></i>
+                <strong>{{ pagination.total }}</strong> kayıt bulundu
+            </div>
+            {% if pagination.total > 0 %}
+            <div class="result-summary">
+                Sayfa {{ pagination.page }} / {{ pagination.pages }}
+                ({{ ((pagination.page-1) * pagination.per_page + 1) }}-{{
+                    pagination.page * pagination.per_page if pagination.page * pagination.per_page < pagination.total
+                    else pagination.total
+                }} arası gösteriliyor)
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="controls-section">
+            <div class="export-buttons">
+                <!-- Excel Export (mevcut) -->
+                <a href="{{ url_for('admin.export_stoppings', **request.args) }}"
+                   class="btn-export excel" target="_blank"
+                   title="Excel formatında indir">
+                    <i class="bi bi-file-earmark-excel"></i>
+                    Excel
+                </a>
+
+                <!-- PDF Export - Yeni! -->
+                <a href="{{ url_for('admin.pdf_stopping_report', **request.args) }}"
+                   class="btn-export pdf" target="_blank"
+                   title="PDF rapor oluştur">
+                    <i class="bi bi-file-earmark-pdf"></i>
+                    PDF Rapor
+                </a>
+
+                <!-- Günlük PDF Raporu -->
+                {% if not request.args.get('start_date') or request.args.get('start_date') == request.args.get('end_date') %}
+                <a href="{{ url_for('admin.pdf_daily_report', date=request.args.get('start_date', '')) }}"
+                   class="btn-export pdf" target="_blank"
+                   title="Günlük özet raporu">
+                    <i class="bi bi-calendar-day"></i>
+                    Günlük PDF
+                </a>
+                {% endif %}
+
+                <!-- Yazdır -->
+                <button class="btn-export pdf" onclick="window.print()" title="Sayfayı yazdır">
+                    <i class="bi bi-printer"></i>
+                    Yazdır
+                </button>
+
+                <!-- Gelişmiş PDF Seçenekleri -->
+                <div class="dropdown">
+                    <button class="btn-export pdf dropdown-toggle" type="button"
+                            data-bs-toggle="dropdown" aria-expanded="false"
+                            title="Daha fazla PDF seçeneği">
+                        <i class="bi bi-three-dots"></i>
+                        Diğer
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li>
+                            <a class="dropdown-item"
+                               href="{{ url_for('admin.pdf_monthly_summary') }}"
+                               target="_blank">
+                                <i class="bi bi-calendar-month"></i> Aylık Özet
+                            </a>
+                        </li>
+                        {% if request.args.get('unit_ids') and request.args.get('unit_ids')|length == 1 %}
+                        <li>
+                            <a class="dropdown-item"
+                               href="{{ url_for('admin.pdf_unit_summary', unit_id=request.args.get('unit_ids')[0]) }}"
+                               target="_blank">
+                                <i class="bi bi-building"></i> Birim Raporu
+                            </a>
+                        </li>
+                        {% endif %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item" href="#" onclick="showPdfOptions()">
+                                <i class="bi bi-gear"></i> Gelişmiş Ayarlar
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="sort-controls">
+                <label>Sırala:</label>
+                <select class="sort-select" id="sortBy" onchange="applySorting()">
+                    <option value="date_desc" {{ 'selected' if current_sort == 'date_desc' }}>Tarih (Yeni → Eski)</option>
+                    <option value="date_asc" {{ 'selected' if current_sort == 'date_asc' }}>Tarih (Eski → Yeni)</option>
+                    <option value="duration_desc" {{ 'selected' if current_sort == 'duration_desc' }}>Süre (Uzun → Kısa)</option>
+                    <option value="duration_asc" {{ 'selected' if current_sort == 'duration_asc' }}>Süre (Kısa → Uzun)</option>
+                    <option value="created_desc" {{ 'selected' if current_sort == 'created_desc' }}>Kayıt (Yeni → Eski)</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Statistics -->
+    {% if summary %}
+    <div class="summary-stats">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-number">{{ summary.total_count }}</div>
+                <div class="stat-label">Toplam</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">{{ summary.bakim_count }}</div>
+                <div class="stat-label">Bakım</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">{{ summary.ariza_count }}</div>
+                <div class="stat-label">Arıza</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">{{ summary.total_duration_formatted }}</div>
+                <div class="stat-label">Toplam Süre</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">{{ summary.avg_duration_formatted }}</div>
+                <div class="stat-label">Ortalama</div>
+            </div>
+            {% if summary.most_active_unit %}
+            <div class="stat-item">
+                <div class="stat-number">{{ summary.most_active_unit[1] }}</div>
+                <div class="stat-label">{{ summary.most_active_unit[0][:15] }}...</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Results Table -->
+    {% if stoppings %}
+    <div class="table-responsive">
+        <table class="results-table table">
+            <thead>
+                <tr>
+                    <th class="sortable" data-sort="date">Tarih</th>
+                    <th>Vardiya</th>
+                    <th>Tür</th>
+                    <th class="sortable" data-sort="start_time">Başlangıç</th>
+                    <th>Bitiş</th>
+                    <th class="sortable" data-sort="duration">Süre</th>
+                    <th>Konum</th>
+                    <th>Açıklama</th>
+                    <th>Öncelik</th>
+                    <th>Kaydeden</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for stopping in stoppings %}
+                <tr>
+                    <td>{{ stopping.date.strftime('%d.%m.%Y') }}</td>
+                    <td>
+                        <small class="text-muted">
+                            {{ stopping.shift_info.shift if stopping.shift_info else '-' }}
+                        </small>
+                    </td>
+                    <td>
+                        <span class="badge bg-{{ 'info' if stopping.stop_type == 'Bakım' else 'warning' }}">
+                            {{ stopping.stop_type }}
+                        </span>
+                    </td>
+                    <td>{{ stopping.start_time.strftime('%H:%M') }}</td>
+                    <td>{{ stopping.end_time.strftime('%H:%M') }}</td>
+                    <td>
+                        <span class="badge bg-success">{{ stopping.duration_formatted }}</span>
+                    </td>
+                    <td>
+                        {% if stopping.device %}
+                            <strong>{{ stopping.device.name }}</strong><br>
+                            <small class="text-muted">{{ stopping.location.name if stopping.location }}</small>
+                        {% elif stopping.location %}
+                            {{ stopping.location.name }}
+                        {% elif stopping.unit %}
+                            {{ stopping.unit.name }}
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if stopping.description %}
+                            <span title="{{ stopping.description }}">
+                                {{ stopping.description[:40] }}{% if stopping.description|length > 40 %}...{% endif %}
+                            </span>
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge bg-{{
+                            'danger' if stopping.priority == 'critical'
+                            else 'warning' if stopping.priority == 'high'
+                            else 'info' if stopping.priority == 'normal'
+                            else 'secondary'
+                        }}">
+                            {{
+                                'Kritik' if stopping.priority == 'critical'
+                                else 'Yüksek' if stopping.priority == 'high'
+                                else 'Normal' if stopping.priority == 'normal'
+                                else 'Düşük'
+                            }}
+                        </span>
+                    </td>
+                    <td>
+                        <small>{{ stopping.entered_by_user.full_name }}</small>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if pagination.pages > 1 %}
+    <div class="pagination-wrapper">
+        <div class="pagination-info">
+            {{ pagination.total }} kayıttan {{ ((pagination.page-1) * pagination.per_page + 1) }}-{{
+                pagination.page * pagination.per_page if pagination.page * pagination.per_page < pagination.total
+                else pagination.total
+            }} arası gösteriliyor
+        </div>
+
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                {% if pagination.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('main.reports', page=pagination.prev_num, **request.args) }}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                {% endif %}
+
+                {% for page_num in pagination.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num != pagination.page %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('main.reports', page=page_num, **request.args) }}">
+                                    {{ page_num }}
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_num }}</span>
+                            </li>
+                        {% endif %}
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if pagination.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('main.reports', page=pagination.next_num, **request.args) }}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- Empty State -->
+    <div class="text-center py-5">
+        <i class="bi bi-search" style="font-size: 5rem; color: #dee2e6;"></i>
+        <h4 class="mt-3 text-muted">Arama kriterlerine uygun kayıt bulunamadı</h4>
+        <p class="text-muted">Farklı filtre seçenekleri deneyebilir veya tarihi genişletebilirsiniz.</p>
+        <button class="btn btn-outline-primary" onclick="clearFilters()">
+            <i class="bi bi-funnel"></i> Filtreleri Temizle
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+<!-- PDF Options Modal -->
+<div class="modal fade" id="pdfOptionsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">PDF Rapor Seçenekleri</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="pdfOptionsForm">
+                    <div class="mb-3">
+                        <label class="form-label">Rapor Türü</label>
+                        <select class="form-select" id="pdfReportType">
+                            <option value="stopping">Duruş Raporu (Filtrelenen)</option>
+                            <option value="daily">Günlük Özet</option>
+                            <option value="monthly">Aylık Özet</option>
+                            <option value="unit">Birim Analizi</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3" id="dateRangeSection">
+                        <label class="form-label">Tarih Aralığı</label>
+                        <div class="row">
+                            <div class="col-6">
+                                <input type="date" class="form-control" id="pdfStartDate"
+                                       value="{{ request.args.get('start_date', '') }}">
+                            </div>
+                            <div class="col-6">
+                                <input type="date" class="form-control" id="pdfEndDate"
+                                       value="{{ request.args.get('end_date', '') }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3" id="unitSection" style="display: none;">
+                        <label class="form-label">Birim Seçin</label>
+                        <select class="form-select" id="pdfUnitSelect">
+                            <option value="">Birim seçin...</option>
+                            {% for unit in filter_options.units %}
+                            <option value="{{ unit.id }}">{{ unit.code }} - {{ unit.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3" id="monthSection" style="display: none;">
+                        <label class="form-label">Ay/Yıl</label>
+                        <div class="row">
+                            <div class="col-6">
+                                <select class="form-select" id="pdfMonth">
+                                    {% for month in range(1, 13) %}
+                                    <option value="{{ month }}" {{ 'selected' if month == 8 }}>
+                                        {{ month }} - {% if month == 1 %}Ocak{% elif month == 2 %}Şubat{% elif month == 3 %}Mart{% elif month == 4 %}Nisan{% elif month == 5 %}Mayıs{% elif month == 6 %}Haziran{% elif month == 7 %}Temmuz{% elif month == 8 %}Ağustos{% elif month == 9 %}Eylül{% elif month == 10 %}Ekim{% elif month == 11 %}Kasım{% else %}Aralık{% endif %}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <select class="form-select" id="pdfYear">
+                                    {% for year in range(2024, 2030) %}
+                                    <option value="{{ year }}" {{ 'selected' if year == 2024 }}>{{ year }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="includeCharts" checked>
+                            <label class="form-check-label" for="includeCharts">
+                                Grafikler dahil et
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="detailedData" checked>
+                            <label class="form-check-label" for="detailedData">
+                                Detaylı veri tablosu
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="includeSummary" checked>
+                            <label class="form-check-label" for="includeSummary">
+                                Özet istatistikler
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-primary" onclick="generateCustomPdf()">
+                    <i class="bi bi-file-earmark-pdf"></i> PDF Oluştur
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Multi-select count tracking
+    function updateSelectCount() {
+        const selects = ['unitSelect', 'locationSelect', 'deviceSelect'];
+        selects.forEach(selectId => {
+            const select = document.getElementById(selectId);
+            const countSpan = document.getElementById(selectId.replace('Select', 'Count'));
+            const selectedCount = Array.from(select.selectedOptions).length;
+
+            if (selectedCount > 0) {
+                countSpan.textContent = selectedCount;
+                countSpan.style.display = 'block';
+            } else {
+                countSpan.style.display = 'none';
+            }
+        });
+    }
+
+    // Filter toggle animation
+    document.querySelector('[data-bs-toggle="collapse"]').addEventListener('click', function() {
+        const toggle = document.querySelector('.filter-toggle');
+        toggle.classList.toggle('collapsed');
+    });
+
+    // Clear all filters
+    function clearFilters() {
+        window.location.href = '{{ url_for("main.reports") }}';
+    }
+
+    // Remove specific filter
+    function removeFilter(filterName) {
+        const form = document.getElementById('advancedFilterForm');
+        const formData = new FormData(form);
+
+        // Remove specific filter
+        if (filterName === 'unit_ids' || filterName === 'location_ids' || filterName === 'device_ids') {
+            // Handle multi-select
+            const select = form.querySelector(`select[name="${filterName}"]`);
+            Array.from(select.options).forEach(option => option.selected = false);
+        } else {
+            const input = form.querySelector(`[name="${filterName}"]`);
+            if (input) {
+                input.value = '';
+            }
+        }
+
+        form.submit();
+    }
+
+    // Sorting functionality
+    function applySorting() {
+        const sortValue = document.getElementById('sortBy').value;
+        const [sortBy, sortOrder] = sortValue.split('_');
+
+        const form = document.getElementById('advancedFilterForm');
+
+        // Add hidden inputs for sorting
+        let sortByInput = form.querySelector('input[name="sort_by"]');
+        let sortOrderInput = form.querySelector('input[name="sort_order"]');
+
+        if (!sortByInput) {
+            sortByInput = document.createElement('input');
+            sortByInput.type = 'hidden';
+            sortByInput.name = 'sort_by';
+            form.appendChild(sortByInput);
+        }
+
+        if (!sortOrderInput) {
+            sortOrderInput = document.createElement('input');
+            sortOrderInput.type = 'hidden';
+            sortOrderInput.name = 'sort_order';
+            form.appendChild(sortOrderInput);
+        }
+
+        sortByInput.value = sortBy;
+        sortOrderInput.value = sortOrder;
+
+        form.submit();
+    }
+
+    // PDF Options Modal Functions
+    function showPdfOptions() {
+        const modal = new bootstrap.Modal(document.getElementById('pdfOptionsModal'));
+        modal.show();
+    }
+
+    // Report type change handler
+    document.getElementById('pdfReportType').addEventListener('change', function() {
+        const reportType = this.value;
+        const dateSection = document.getElementById('dateRangeSection');
+        const unitSection = document.getElementById('unitSection');
+        const monthSection = document.getElementById('monthSection');
+
+        // Hide all sections first
+        dateSection.style.display = 'none';
+        unitSection.style.display = 'none';
+        monthSection.style.display = 'none';
+
+        // Show relevant sections based on report type
+        switch(reportType) {
+            case 'stopping':
+            case 'daily':
+                dateSection.style.display = 'block';
+                break;
+            case 'monthly':
+                monthSection.style.display = 'block';
+                break;
+            case 'unit':
+                dateSection.style.display = 'block';
+                unitSection.style.display = 'block';
+                break;
+        }
+    });
+
+    // Generate custom PDF
+    function generateCustomPdf() {
+        const reportType = document.getElementById('pdfReportType').value;
+        const startDate = document.getElementById('pdfStartDate').value;
+        const endDate = document.getElementById('pdfEndDate').value;
+        const unitId = document.getElementById('pdfUnitSelect').value;
+        const month = document.getElementById('pdfMonth').value;
+        const year = document.getElementById('pdfYear').value;
+
+        let url = '';
+        let params = new URLSearchParams();
+
+        // Add current filter parameters
+        const currentParams = new URLSearchParams(window.location.search);
+
+        switch(reportType) {
+            case 'stopping':
+                url = "{{ url_for('admin.pdf_stopping_report') }}";
+                // Copy all current filters
+                for (let [key, value] of currentParams.entries()) {
+                    params.append(key, value);
+                }
+                // Override dates if specified
+                if (startDate) params.set('start_date', startDate);
+                if (endDate) params.set('end_date', endDate);
+                break;
+
+            case 'daily':
+                url = "{{ url_for('admin.pdf_daily_report') }}";
+                if (startDate) params.set('date', startDate);
+                break;
+
+            case 'monthly':
+                url = "{{ url_for('admin.pdf_monthly_summary') }}";
+                params.set('year', year);
+                params.set('month', month);
+                break;
+
+            case 'unit':
+                if (!unitId) {
+                    alert('Birim seçmelisiniz!');
+                    return;
+                }
+                url = "{{ url_for('admin.pdf_unit_summary', unit_id=0) }}".replace('0', unitId);
+                break;
+        }
+
+        // Open PDF in new tab
+        const fullUrl = url + (params.toString() ? '?' + params.toString() : '');
+        window.open(fullUrl, '_blank');
+
+        // Close modal
+        bootstrap.Modal.getInstance(document.getElementById('pdfOptionsModal')).hide();
+    }
+
+    // PDF Export status tracking
+    function trackPdfExport(type) {
+        // Show loading indicator
+        const button = event.target.closest('.btn-export');
+        if (button) {
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="bi bi-hourglass-split"></i> Oluşturuluyor...';
+            button.classList.add('disabled');
+
+            // Re-enable after 3 seconds
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.classList.remove('disabled');
+            }, 3000);
+        }
+    }
+
+    // Add loading states to PDF buttons
+    document.querySelectorAll('.btn-export.pdf').forEach(button => {
+        button.addEventListener('click', function() {
+            trackPdfExport(this.textContent.trim());
+        });
+    });
+
+    // Initialize multi-select counts
+    document.addEventListener('DOMContentLoaded', function() {
+        updateSelectCount();
+
+        // Add event listeners for multi-selects
+        ['unitSelect', 'locationSelect', 'deviceSelect'].forEach(selectId => {
+            const select = document.getElementById(selectId);
+            if (select) {
+                select.addEventListener('change', updateSelectCount);
+            }
+        });
+    });
+
+    // Save/Load filters (localStorage)
+    function saveFilters() {
+        const form = document.getElementById('advancedFilterForm');
+        const formData = new FormData(form);
+        const filters = {};
+
+        for (let [key, value] of formData.entries()) {
+            if (value) {
+                if (filters[key]) {
+                    if (Array.isArray(filters[key])) {
+                        filters[key].push(value);
+                    } else {
+                        filters[key] = [filters[key], value];
+                    }
+                } else {
+                    filters[key] = value;
+                }
+            }
+        }
+
+        const filterName = prompt('Filter adını girin:');
+        if (filterName) {
+            const savedFilters = JSON.parse(localStorage.getItem('reportFilters') || '{}');
+            savedFilters[filterName] = filters;
+            localStorage.setItem('reportFilters', JSON.stringify(savedFilters));
+            alert('Filter kaydedildi!');
+        }
+    }
+
+    function loadSavedFilters() {
+        const savedFilters = JSON.parse(localStorage.getItem('reportFilters') || '{}');
+        const filterNames = Object.keys(savedFilters);
+
+        if (filterNames.length === 0) {
+            alert('Kayıtlı filter bulunamadı.');
+            return;
+        }
+
+        const filterName = prompt('Yüklenecek filter:\n' + filterNames.join('\n') + '\n\nFilter adını girin:');
+        if (filterName && savedFilters[filterName]) {
+            const filters = savedFilters[filterName];
+            const form = document.getElementById('advancedFilterForm');
+
+            // Apply saved filters to form
+            for (let [key, value] of Object.entries(filters)) {
+                const input = form.querySelector(`[name="${key}"]`);
+                if (input) {
+                    if (input.type === 'select-multiple') {
+                        Array.from(input.options).forEach(option => {
+                            option.selected = Array.isArray(value) ? value.includes(option.value) : value === option.value;
+                        });
+                    } else {
+                        input.value = Array.isArray(value) ? value[0] : value;
+                    }
+                }
+            }
+
+            updateSelectCount();
+            form.submit();
+        }
+    }
+</script>
+{% endblock %}

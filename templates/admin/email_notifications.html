@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header mb-4">
+                <h1 class="page-title">
+                    <i class="bi bi-envelope-at me-2"></i>
+                    Email Bildirimleri
+                </h1>
+                <p class="page-description">
+                    Sistem email bildirimlerini yönetin
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- İstatistikler -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h3>{{ stats.total or 0 }}</h3>
+                    <p class="mb-0">Toplam Email</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h3>{{ stats.sent or 0 }}</h3>
+                    <p class="mb-0">Gönderilen</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body text-center">
+                    <h3>{{ stats.failed or 0 }}</h3>
+                    <p class="mb-0">Başarısız</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <h3>{{ stats.pending or 0 }}</h3>
+                    <p class="mb-0">Bekleyen</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtreler -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Durum</label>
+                    <select name="status" class="form-select">
+                        <option value="all" {% if status_filter == 'all' %}selected{% endif %}>Tümü</option>
+                        <option value="sent" {% if status_filter == 'sent' %}selected{% endif %}>Gönderilen</option>
+                        <option value="failed" {% if status_filter == 'failed' %}selected{% endif %}>Başarısız</option>
+                        <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Bekleyen</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Tür</label>
+                    <select name="type" class="form-select">
+                        <option value="all" {% if type_filter == 'all' %}selected{% endif %}>Tümü</option>
+                        <option value="stopping_alert" {% if type_filter == 'stopping_alert' %}selected{% endif %}>Duruş Bildirimi</option>
+                        <option value="daily_report" {% if type_filter == 'daily_report' %}selected{% endif %}>Günlük Rapor</option>
+                        <option value="system_alert" {% if type_filter == 'system_alert' %}selected{% endif %}>Sistem Uyarısı</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">&nbsp;</label>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-funnel me-1"></i>Filtrele
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Email Listesi -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">Email Geçmişi</h5>
+        </div>
+        <div class="card-body">
+            {% if notifications.items %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Tarih</th>
+                            <th>Alıcı</th>
+                            <th>Konu</th>
+                            <th>Tür</th>
+                            <th>Durum</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for notification in notifications.items %}
+                        <tr>
+                            <td>{{ notification.created_at.strftime('%d.%m.%Y %H:%M') if notification.created_at else '-' }}</td>
+                            <td>{{ notification.recipient_email }}</td>
+                            <td>{{ notification.subject or '-' }}</td>
+                            <td>
+                                <span class="badge bg-info">{{ notification.notification_type or 'Genel' }}</span>
+                            </td>
+                            <td>
+                                {% if notification.status == 'sent' %}
+                                <span class="badge bg-success">Gönderildi</span>
+                                {% elif notification.status == 'failed' %}
+                                <span class="badge bg-danger">Başarısız</span>
+                                {% else %}
+                                <span class="badge bg-warning">Bekliyor</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary" onclick="viewEmail({{ notification.id }})">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if notifications.pages > 1 %}
+            <nav class="mt-3">
+                <ul class="pagination justify-content-center">
+                    {% if notifications.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ notifications.prev_num }}&status={{ status_filter }}&type={{ type_filter }}">Önceki</a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for page_num in notifications.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                        {% if page_num %}
+                            <li class="page-item {% if page_num == notifications.page %}active{% endif %}">
+                                <a class="page-link" href="?page={{ page_num }}&status={{ status_filter }}&type={{ type_filter }}">{{ page_num }}</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if notifications.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ notifications.next_num }}&status={{ status_filter }}&type={{ type_filter }}">Sonraki</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
+                <h5 class="mt-3 text-muted">Email bildirimi bulunamadı</h5>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function viewEmail(id) {
+    alert('Email detayları: ID ' + id);
+    // TODO: Modal ile email detaylarını göster
+}
+</script>
+{% endblock %}

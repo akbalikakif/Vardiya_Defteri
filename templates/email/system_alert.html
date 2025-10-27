@@ -1,0 +1,140 @@
+<!-- templates/email/system_alert.html - Sistem Uyarısı Email Template -->
+{% extends "email/base.html" %}
+
+{% block title %}{{ alert_type }} - Sistem Uyarısı{% endblock %}
+
+{% block subtitle %}Sistem Bildirim Servisi{% endblock %}
+
+{% block content %}
+    <!-- Uyarı Seviye Banner -->
+    <div class="alert alert-{{ severity }}">
+        <strong>
+            {% if severity == 'critical' %}🚨 KRİTİK UYARI
+            {% elif severity == 'high' %}⚠️ YÜKSEK ÖNCELİKLİ UYARI
+            {% elif severity == 'medium' %}🔔 ORTA ÖNCELİKLİ BİLDİRİM
+            {% else %}ℹ️ BİLGİLENDİRME
+            {% endif %}
+        </strong>
+    </div>
+
+    <!-- Uyarı Başlığı -->
+    <h2 style="color: #2c3e50; margin: 30px 0 20px 0; text-align: center;">
+        {{ alert_type }}
+    </h2>
+
+    <!-- Uyarı Detayları -->
+    <div style="background-color: #f8f9fa; padding: 25px; border-radius: 8px; margin: 20px 0; border-left: 5px solid
+        {% if severity == 'critical' %}#e74c3c
+        {% elif severity == 'high' %}#f39c12
+        {% elif severity == 'medium' %}#3498db
+        {% else %}#27ae60
+        {% endif %};">
+
+        <h3 style="color: #2c3e50; margin-top: 0;">Mesaj:</h3>
+        <div style="font-size: 16px; line-height: 1.6; color: #2c3e50;">
+            {{ message }}
+        </div>
+    </div>
+
+    <!-- Sistem Bilgileri -->
+    <table class="content-table">
+        <tr>
+            <td class="label">Uyarı Türü</td>
+            <td class="value">{{ alert_type }}</td>
+        </tr>
+        <tr>
+            <td class="label">Önem Seviyesi</td>
+            <td class="value">
+                {% if severity == 'critical' %}
+                    <span style="color: #e74c3c; font-weight: bold;">Kritik</span>
+                {% elif severity == 'high' %}
+                    <span style="color: #f39c12; font-weight: bold;">Yüksek</span>
+                {% elif severity == 'medium' %}
+                    <span style="color: #3498db; font-weight: bold;">Orta</span>
+                {% else %}
+                    <span style="color: #27ae60;">Düşük</span>
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">Zaman</td>
+            <td class="value">{{ timestamp.strftime('%d.%m.%Y %H:%M:%S') }}</td>
+        </tr>
+        <tr>
+            <td class="label">Sistem</td>
+            <td class="value">Vardiya Defteri Yönetim Sistemi</td>
+        </tr>
+    </table>
+
+    <!-- Önerilen Aksiyonlar -->
+    {% if severity == 'critical' %}
+        <div class="alert alert-high">
+            <h3 style="margin-top: 0;">🚨 Acil Müdahale Gerekli</h3>
+            <ul style="margin-left: 20px;">
+                <li>Sistem yöneticisi ile <strong>derhal</strong> iletişime geçin</li>
+                <li>Kritik işlemleri durdurun</li>
+                <li>Yedek sistemleri devreye alın</li>
+                <li>İlgili tüm ekipleri bilgilendirin</li>
+            </ul>
+        </div>
+    {% elif severity == 'high' %}
+        <div class="alert alert-medium">
+            <h3 style="margin-top: 0;">⚡ Hızlı Müdahale Önerisi</h3>
+            <ul style="margin-left: 20px;">
+                <li>Durumu değerlendirin</li>
+                <li>Gerekli önlemleri alın</li>
+                <li>Sistem performansını izleyin</li>
+                <li>İlgili ekipleri bilgilendirin</li>
+            </ul>
+        </div>
+    {% elif severity == 'medium' %}
+        <div class="alert alert-low">
+            <h3 style="margin-top: 0;">📋 Takip Önerileri</h3>
+            <ul style="margin-left: 20px;">
+                <li>Durumu not alın</li>
+                <li>Gelişmeleri takip edin</li>
+                <li>Uygun zamanda aksiyonları planlayın</li>
+            </ul>
+        </div>
+    {% else %}
+        <div class="alert alert-low">
+            <h3 style="margin-top: 0;">ℹ️ Bilgi Notu</h3>
+            <p>Bu bilgilendirme mesajıdır. Herhangi bir acil aksiyon gerekmiyor.</p>
+        </div>
+    {% endif %}
+
+    <!-- Sistem Durumu Kontrol Butonları -->
+    <div style="text-align: center; margin: 30px 0;">
+        <h3 style="color: #2c3e50;">Sistem Kontrol Paneli</h3>
+
+        <a href="http://127.0.0.1:5000/dashboard" class="btn">
+            📊 Ana Panel
+        </a>
+
+        <a href="http://127.0.0.1:5000/admin/email-notifications" class="btn btn-secondary">
+            📧 Email Logları
+        </a>
+
+        {% if severity in ['critical', 'high'] %}
+        <a href="mailto:admin@example.com?subject=Acil:%20{{ alert_type }}" class="btn btn-danger">
+            🚨 Acil İletişim
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Otomatik İzleme Bilgisi -->
+    <div style="background-color: #f8f9fa; padding: 20px; border-radius: 6px; margin: 30px 0;">
+        <h4 style="color: #2c3e50; margin-top: 0;">🤖 Otomatik İzleme</h4>
+        <p style="margin: 0; color: #6c757d;">
+            Bu uyarı sistem tarafından otomatik olarak oluşturulmuştur. Sistem durumu sürekli izlenmekte ve
+            anormallikler tespit edildiğinde ilgili personel bilgilendirilmektedir.
+        </p>
+    </div>
+
+    <!-- Zaman Damgası -->
+    <div style="margin-top: 30px; padding: 15px; background-color: #f8f9fa; border-left: 4px solid #3498db; font-size: 14px; color: #6c757d;">
+        <strong>Sistem Bilgisi:</strong><br>
+        Uyarı Zamanı: {{ timestamp.strftime('%d.%m.%Y %H:%M:%S') }}<br>
+        Bu email otomatik olarak gönderilmiştir.
+    </div>
+{% endblock %}

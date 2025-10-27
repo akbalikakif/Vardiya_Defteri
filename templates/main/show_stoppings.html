@@ -1,0 +1,438 @@
+{% extends "base.html" %}
+
+{% block styles %}
+<style>
+    .vardiya-header {
+        background: linear-gradient(135deg, var(--accent-color), #2980b9);
+        color: white;
+        padding: 2rem 0;
+        margin: -30px -30px 30px -30px;
+        border-radius: 0 0 20px 20px;
+    }
+
+    .vardiya-title {
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .vardiya-date {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+
+    .shift-section {
+        margin-bottom: 2rem;
+    }
+
+    .shift-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .shift-card:hover {
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        transform: translateY(-2px);
+    }
+
+    .shift-header {
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .shift-info h4 {
+        color: var(--primary-color);
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .shift-meta {
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+
+    .shift-stats {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .shift-stat {
+        text-align: center;
+        padding: 0.5rem 1rem;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .shift-stat-number {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--accent-color);
+    }
+
+    .shift-stat-label {
+        font-size: 0.8rem;
+        color: #6c757d;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .stoppings-table {
+        width: 100%;
+        margin-bottom: 0;
+    }
+
+    .stoppings-table thead {
+        background: #f8f9fa;
+    }
+
+    .stoppings-table th {
+        border: none;
+        padding: 1rem 1.25rem;
+        font-weight: 600;
+        color: var(--primary-color);
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .stoppings-table td {
+        padding: 1rem 1.25rem;
+        vertical-align: middle;
+        border: none;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .stopping-type {
+        padding: 0.4rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .stopping-type.bakim {
+        background: rgba(52, 152, 219, 0.1);
+        color: #3498db;
+    }
+
+    .stopping-type.ariza {
+        background: rgba(231, 76, 60, 0.1);
+        color: #e74c3c;
+    }
+
+    .duration-badge {
+        background: rgba(39, 174, 96, 0.1);
+        color: #27ae60;
+        padding: 0.4rem 0.8rem;
+        border-radius: 15px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .no-stoppings {
+        padding: 3rem;
+        text-align: center;
+        color: #6c757d;
+        background: #f8f9fa;
+        margin: 1.5rem;
+        border-radius: 15px;
+        border: 2px dashed #dee2e6;
+    }
+
+    .no-stoppings i {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.4;
+    }
+
+    .no-stoppings h5 {
+        margin-bottom: 0.5rem;
+        color: var(--primary-color);
+    }
+
+    .summary-section {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        padding: 2rem;
+        border-radius: 15px;
+        margin-top: 2rem;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1rem;
+    }
+
+    .summary-item {
+        text-align: center;
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        backdrop-filter: blur(5px);
+    }
+
+    .summary-number {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+
+    .summary-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .vardiya-header {
+            margin: -20px -20px 20px -20px;
+        }
+
+        .vardiya-title {
+            font-size: 1.8rem;
+        }
+
+        .shift-header {
+            flex-direction: column;
+            gap: 1rem;
+            text-align: center;
+        }
+
+        .shift-stats {
+            justify-content: center;
+        }
+
+        .stoppings-table {
+            font-size: 0.8rem;
+        }
+
+        .stoppings-table th,
+        .stoppings-table td {
+            padding: 0.75rem 0.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="vardiya-header">
+    <div class="container">
+        <h1 class="vardiya-title">
+            <i class="bi bi-journal-text me-3"></i>
+            Vardiya Defteri
+        </h1>
+        <p class="vardiya-date">
+            <i class="bi bi-calendar3"></i>
+            {{ moment().format('DD MMMM YYYY, dddd') if moment else 'Bugünkü Duruşlar' }}
+        </p>
+    </div>
+</div>
+
+<!-- Shift Sections -->
+{% set shift_times = [
+    ('00:00-08:00', 'Gece Vardiyası', 'bi-moon'),
+    ('08:00-16:00', 'Gündüz Vardiyası', 'bi-sun'),
+    ('16:00-00:00', 'Akşam Vardiyası', 'bi-sunset')
+] %}
+
+{% for shift_time, shift_name, shift_icon in shift_times %}
+<div class="shift-section">
+    <div class="shift-card">
+        <!-- Shift Header -->
+        <div class="shift-header">
+            <div class="shift-info">
+                <h4>
+                    <i class="{{ shift_icon }}"></i>
+                    {{ shift_name }}
+                </h4>
+                <div class="shift-meta">{{ shift_time }}</div>
+            </div>
+
+            <div class="shift-stats">
+                {% set shift_stoppings = stoppings|selectattr('shift_info.shift', 'equalto', shift_time)|list if stoppings else [] %}
+                {% set shift_data = shifts|selectattr('shift', 'equalto', shift_time)|first if shifts else none %}
+
+                <div class="shift-stat">
+                    <div class="shift-stat-number">{{ shift_stoppings|length }}</div>
+                    <div class="shift-stat-label">Duruş</div>
+                </div>
+
+                {% if shift_data %}
+                <div class="shift-stat">
+                    <div class="shift-stat-number">{{ shift_data.tonnage|round(1) }}</div>
+                    <div class="shift-stat-label">Tonaj</div>
+                </div>
+                {% endif %}
+
+                {% set total_duration = shift_stoppings|sum(attribute='duration')|int if shift_stoppings else 0 %}
+                {% if total_duration > 0 %}
+                <div class="shift-stat">
+                    <div class="shift-stat-number">{{ (total_duration // 60) }}:{{ '%02d'|format(total_duration % 60) }}</div>
+                    <div class="shift-stat-label">Toplam</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Stoppings Table -->
+        {% if shift_stoppings %}
+        <div class="table-responsive">
+            <table class="table stoppings-table">
+                <thead>
+                    <tr>
+                        <th>Tür</th>
+                        <th>Başlangıç</th>
+                        <th>Bitiş</th>
+                        <th>Süre</th>
+                        <th>Cihaz/Lokasyon</th>
+                        <th>Açıklama</th>
+                        <th>Kaydeden</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stopping in shift_stoppings %}
+                    <tr>
+                        <td>
+                            <span class="stopping-type {{ stopping.stop_type|lower }}">
+                                {{ stopping.stop_type }}
+                            </span>
+                        </td>
+                        <td>{{ stopping.start_time.strftime('%H:%M') }}</td>
+                        <td>{{ stopping.end_time.strftime('%H:%M') }}</td>
+                        <td>
+                            <span class="duration-badge">
+                                {{ stopping.duration_formatted }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if stopping.device %}
+                                <strong>{{ stopping.device.name }}</strong>
+                                {% if stopping.location %}
+                                <br><small class="text-muted">{{ stopping.location.name }}</small>
+                                {% endif %}
+                            {% elif stopping.location %}
+                                {{ stopping.location.name }}
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if stopping.description %}
+                                {{ stopping.description[:50] }}{% if stopping.description|length > 50 %}...{% endif %}
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small>{{ stopping.entered_by_user.full_name }}</small>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="no-stoppings">
+            <i class="bi bi-check-circle"></i>
+            <h5>Bu vardiyada duruş yok</h5>
+            <p>{{ shift_name }} için henüz duruş kaydı bulunmamaktadır.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+
+<!-- Daily Summary -->
+{% if stoppings %}
+<div class="summary-section">
+    <h4 class="text-center mb-3">
+        <i class="bi bi-graph-up me-2"></i>
+        Günlük Özet
+    </h4>
+
+    <div class="summary-grid">
+        <div class="summary-item">
+            <div class="summary-number">{{ stoppings|length }}</div>
+            <div class="summary-label">Toplam Duruş</div>
+        </div>
+
+        <div class="summary-item">
+            <div class="summary-number">{{ stoppings|selectattr('stop_type', 'equalto', 'Bakım')|list|length }}</div>
+            <div class="summary-label">Bakım Duruşu</div>
+        </div>
+
+        <div class="summary-item">
+            <div class="summary-number">{{ stoppings|selectattr('stop_type', 'equalto', 'Arıza')|list|length }}</div>
+            <div class="summary-label">Arıza Duruşu</div>
+        </div>
+
+        {% set total_daily_duration = stoppings|sum(attribute='duration')|int %}
+        <div class="summary-item">
+            <div class="summary-number">
+                {{ (total_daily_duration // 60) }}:{{ '%02d'|format(total_daily_duration % 60) }}
+            </div>
+            <div class="summary-label">Toplam Süre</div>
+        </div>
+
+        {% set total_tonnage = shifts|sum(attribute='tonnage')|round(1) if shifts else 0 %}
+        {% if total_tonnage > 0 %}
+        <div class="summary-item">
+            <div class="summary-number">{{ total_tonnage }}</div>
+            <div class="summary-label">Günlük Tonaj</div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Empty State -->
+{% if not stoppings %}
+<div class="text-center py-5">
+    <i class="bi bi-journal-plus text-muted" style="font-size: 5rem;"></i>
+    <h3 class="mt-3 text-muted">Bugün henüz duruş kaydı yok</h3>
+    <p class="text-muted mb-4">İlk duruş kaydını oluşturmak için aşağıdaki butonu kullanabilirsiniz.</p>
+    {% if current_user.can_edit() %}
+    <a href="{{ url_for('admin.add_stopping') }}" class="btn btn-primary btn-lg">
+        <i class="bi bi-plus-circle me-2"></i>
+        Duruş Ekle
+    </a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Auto-refresh page every 5 minutes for real-time updates
+    setTimeout(() => {
+        location.reload();
+    }, 5 * 60 * 1000);
+
+    // Add current time to page
+    function updateCurrentTime() {
+        const now = new Date();
+        const timeString = now.toLocaleString('tr-TR');
+        document.title = `Vardiya Defteri - ${timeString}`;
+    }
+
+    setInterval(updateCurrentTime, 60000);
+    updateCurrentTime();
+</script>
+{% endblock %}

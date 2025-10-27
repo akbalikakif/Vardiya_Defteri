@@ -1,0 +1,271 @@
+<!-- templates/email/base.html - Base Email Template - URL Fixed -->
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Vardiya Defteri{% endblock %}</title>
+    <!--[if mso]>
+    <noscript>
+        <xml>
+            <o:OfficeDocumentSettings>
+                <o:PixelsPerInch>96</o:PixelsPerInch>
+            </o:OfficeDocumentSettings>
+        </xml>
+    </noscript>
+    <![endif]-->
+    <style>
+        /* Reset styles */
+        body, table, td, p, a, li, blockquote {
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+        }
+
+        table, td {
+            mso-table-lspace: 0pt;
+            mso-table-rspace: 0pt;
+        }
+
+        img {
+            -ms-interpolation-mode: bicubic;
+        }
+
+        /* Main styles */
+        body {
+            margin: 0 !important;
+            padding: 0 !important;
+            background-color: #f4f4f4;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif;
+            line-height: 1.6;
+            color: #333333;
+        }
+
+        .email-wrapper {
+            width: 100%;
+            background-color: #f4f4f4;
+            padding: 20px 0;
+        }
+
+        .email-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .email-header {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .email-content {
+            padding: 30px;
+        }
+
+        .email-footer {
+            background-color: #f8f9fa;
+            padding: 20px 30px;
+            text-align: center;
+            border-top: 1px solid #dee2e6;
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        /* Alert styles */
+        .alert {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 6px;
+            border-left: 5px solid;
+        }
+
+        .alert-high {
+            background-color: #fdf2f2;
+            border-left-color: #e74c3c;
+            color: #721c24;
+        }
+
+        .alert-medium {
+            background-color: #fefaf3;
+            border-left-color: #f39c12;
+            color: #856404;
+        }
+
+        .alert-low {
+            background-color: #f2f8f4;
+            border-left-color: #27ae60;
+            color: #155724;
+        }
+
+        /* Stats table */
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background-color: #ffffff;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .stats-table td {
+            padding: 15px;
+            text-align: center;
+            border-right: 1px solid #dee2e6;
+            vertical-align: top;
+        }
+
+        .stats-table td:last-child {
+            border-right: none;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #3498db;
+            line-height: 1;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #6c757d;
+            margin-top: 8px;
+            display: block;
+        }
+
+        /* Button styles */
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background-color: #3498db;
+            color: #ffffff !important;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 500;
+            margin: 10px 5px;
+            border: none;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+
+        .btn-success {
+            background-color: #27ae60;
+        }
+
+        .btn-warning {
+            background-color: #f39c12;
+        }
+
+        .btn-danger {
+            background-color: #e74c3c;
+        }
+
+        /* Content table for better formatting */
+        .content-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        .content-table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #f8f9fa;
+        }
+
+        .content-table .label {
+            font-weight: 600;
+            color: #495057;
+            width: 30%;
+            background-color: #f8f9fa;
+        }
+
+        .content-table .value {
+            color: #212529;
+        }
+
+        /* Responsive */
+        @media only screen and (max-width: 600px) {
+            .email-container {
+                width: 100% !important;
+                margin: 0 !important;
+                border-radius: 0 !important;
+            }
+
+            .email-content {
+                padding: 20px !important;
+            }
+
+            .stats-table {
+                display: block !important;
+            }
+
+            .stats-table td {
+                display: block !important;
+                width: 100% !important;
+                border-right: none !important;
+                border-bottom: 1px solid #dee2e6 !important;
+                text-align: center !important;
+            }
+
+            .btn {
+                display: block !important;
+                width: 90% !important;
+                margin: 10px auto !important;
+                text-align: center !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-wrapper">
+        <table width="100%" border="0" cellspacing="0" cellpadding="0">
+            <tr>
+                <td align="center">
+                    <div class="email-container">
+                        <!-- Header -->
+                        <div class="email-header">
+                            <div class="logo">⚙️ Vardiya Defteri</div>
+                            <div style="font-size: 16px; opacity: 0.9;">
+                                {% block subtitle %}Otomatik Bildirim Sistemi{% endblock %}
+                            </div>
+                        </div>
+
+                        <!-- Content -->
+                        <div class="email-content">
+                            {% block content %}{% endblock %}
+                        </div>
+
+                        <!-- Footer -->
+                        <div class="email-footer">
+                            <p style="margin: 0 0 10px 0;">
+                                Bu email otomatik olarak oluşturulmuştur.
+                            </p>
+                            <p style="margin: 0 0 10px 0;">
+                                <strong>Vardiya Defteri Yönetim Sistemi</strong>
+                            </p>
+                            <p style="margin: 0;">
+                                Sistem erişimi için: <strong>http://127.0.0.1:5000</strong>
+                            </p>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+</body>
+</html>

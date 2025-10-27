@@ -1,0 +1,500 @@
+{% extends "base.html" %}
+
+{% block styles %}
+<style>
+    .form-header {
+        background: linear-gradient(135deg, #3498db, #2980b9);
+        color: white;
+        padding: 2rem 0;
+        margin: -30px -30px 30px -30px;
+        border-radius: 0 0 20px 20px;
+    }
+
+    .form-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-container {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        padding: 2rem;
+    }
+
+    .shift-info {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(41, 128, 185, 0.1));
+        border-radius: 10px;
+        border: 1px solid rgba(52, 152, 219, 0.2);
+    }
+
+    .shift-card {
+        text-align: center;
+        padding: 1rem;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+    }
+
+    .shift-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .shift-card.night {
+        border-left: 4px solid #2c3e50;
+    }
+
+    .shift-card.day {
+        border-left: 4px solid #f39c12;
+    }
+
+    .shift-card.evening {
+        border-left: 4px solid #e74c3c;
+    }
+
+    .shift-icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .shift-name {
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 0.25rem;
+    }
+
+    .shift-time {
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+
+    .form-section {
+        margin-bottom: 2rem;
+    }
+
+    .form-section-title {
+        color: var(--primary-color);
+        font-weight: 600;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #3498db;
+        font-size: 1.1rem;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .form-label .required {
+        color: #e74c3c;
+        margin-left: 3px;
+    }
+
+    .form-control, .form-select {
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        outline: none;
+    }
+
+    .form-control.is-invalid, .form-select.is-invalid {
+        border-color: #dc3545;
+    }
+
+    .invalid-feedback {
+        color: #dc3545;
+        font-size: 0.8rem;
+        margin-top: 0.25rem;
+    }
+
+    .tonnage-input {
+        position: relative;
+    }
+
+    .tonnage-input::after {
+        content: 'ton';
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c757d;
+        font-size: 0.9rem;
+        pointer-events: none;
+    }
+
+    .efficiency-display {
+        display: none;
+        margin-top: 1rem;
+        padding: 1rem;
+        background: rgba(39, 174, 96, 0.1);
+        border-radius: 8px;
+        border-left: 4px solid #27ae60;
+    }
+
+    .efficiency-value {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #27ae60;
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, #3498db, #2980b9);
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(52, 152, 219, 0.3);
+        color: white;
+    }
+
+    .btn-cancel {
+        background: #6c757d;
+        color: white;
+        text-decoration: none;
+        padding: 1rem 2rem;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: 500;
+        display: inline-block;
+        text-align: center;
+        transition: all 0.3s ease;
+        margin-right: 1rem;
+    }
+
+    .btn-cancel:hover {
+        background: #5a6268;
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    .button-group {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .shift-info {
+            grid-template-columns: 1fr;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .button-group {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Form Header -->
+<div class="form-header">
+    <div class="container">
+        <h1 class="form-title">
+            <i class="bi bi-clock me-3"></i>
+            Vardiya Ekle
+        </h1>
+        <p style="opacity: 0.9; font-size: 1rem;">
+            <i class="bi bi-info-circle"></i>
+            Vardiya tonaj ve bilgilerini kaydedin
+        </p>
+    </div>
+</div>
+
+<div class="form-container">
+    <!-- Shift Information Cards -->
+    <div class="shift-info">
+        <div class="shift-card night">
+            <i class="bi bi-moon shift-icon" style="color: #2c3e50;"></i>
+            <div class="shift-name">Gece Vardiyası</div>
+            <div class="shift-time">00:00 - 08:00</div>
+        </div>
+        <div class="shift-card day">
+            <i class="bi bi-sun shift-icon" style="color: #f39c12;"></i>
+            <div class="shift-name">Gündüz Vardiyası</div>
+            <div class="shift-time">08:00 - 16:00</div>
+        </div>
+        <div class="shift-card evening">
+            <i class="bi bi-sunset shift-icon" style="color: #e74c3c;"></i>
+            <div class="shift-name">Akşam Vardiyası</div>
+            <div class="shift-time">16:00 - 00:00</div>
+        </div>
+    </div>
+
+    <form method="POST" novalidate id="shiftForm">
+        {{ form.hidden_tag() }}
+
+        <!-- Temel Bilgiler -->
+        <div class="form-section">
+            <h4 class="form-section-title">
+                <i class="bi bi-calendar3 me-2"></i>
+                Vardiya Bilgileri
+            </h4>
+
+            <div class="form-row">
+                <div class="form-group">
+                    {{ form.date.label(class="form-label") }}
+                    <span class="required">*</span>
+                    {{ form.date(class="form-control" + (" is-invalid" if form.date.errors else "")) }}
+                    {% if form.date.errors %}
+                        {% for error in form.date.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                    <small class="text-muted">Vardiya tarihi</small>
+                </div>
+
+                <div class="form-group">
+                    {{ form.shift.label(class="form-label") }}
+                    <span class="required">*</span>
+                    {{ form.shift(class="form-select" + (" is-invalid" if form.shift.errors else ""), id="shiftSelect") }}
+                    {% if form.shift.errors %}
+                        {% for error in form.shift.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                    <small class="text-muted">Vardiya zamanı</small>
+                </div>
+
+                <div class="form-group">
+                    {{ form.shift_supervisor.label(class="form-label") }}
+                    {{ form.shift_supervisor(class="form-control" + (" is-invalid" if form.shift_supervisor.errors else "")) }}
+                    {% if form.shift_supervisor.errors %}
+                        {% for error in form.shift_supervisor.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                    <small class="text-muted">Vardiya amiri (opsiyonel)</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Üretim Bilgileri -->
+        <div class="form-section">
+            <h4 class="form-section-title">
+                <i class="bi bi-graph-up me-2"></i>
+                Üretim Tonajı
+            </h4>
+
+            <div class="form-row">
+                <div class="form-group">
+                    {{ form.tonnage.label(class="form-label") }}
+                    <span class="required">*</span>
+                    <div class="tonnage-input">
+                        {{ form.tonnage(class="form-control" + (" is-invalid" if form.tonnage.errors else ""), id="tonnageInput", style="padding-right: 3rem;") }}
+                    </div>
+                    {% if form.tonnage.errors %}
+                        {% for error in form.tonnage.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                    <small class="text-muted">Gerçekleşen üretim tonajı</small>
+                </div>
+
+                <div class="form-group">
+                    {{ form.target_tonnage.label(class="form-label") }}
+                    <div class="tonnage-input">
+                        {{ form.target_tonnage(class="form-control" + (" is-invalid" if form.target_tonnage.errors else ""), id="targetInput", style="padding-right: 3rem;") }}
+                    </div>
+                    {% if form.target_tonnage.errors %}
+                        {% for error in form.target_tonnage.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                    <small class="text-muted">Planlanan hedef tonaj</small>
+                </div>
+            </div>
+
+            <!-- Efficiency Display -->
+            <div class="efficiency-display" id="efficiencyDisplay">
+                <strong>Verimlilik: </strong>
+                <span class="efficiency-value" id="efficiencyValue">-</span>
+                <div style="margin-top: 0.5rem; font-size: 0.9rem;" id="efficiencyText"></div>
+            </div>
+        </div>
+
+        <!-- Notlar -->
+        <div class="form-section">
+            <h4 class="form-section-title">
+                <i class="bi bi-chat-text me-2"></i>
+                Vardiya Notları
+            </h4>
+
+            <div class="form-group">
+                {{ form.notes.label(class="form-label") }}
+                {{ form.notes(class="form-control" + (" is-invalid" if form.notes.errors else "")) }}
+                {% if form.notes.errors %}
+                    {% for error in form.notes.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+                <small class="text-muted">Vardiya hakkında önemli notlar, problemler, gözlemler</small>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <a href="{{ url_for('main.show_stoppings') }}" class="btn-cancel">
+                <i class="bi bi-arrow-left me-2"></i>
+                Geri Dön
+            </a>
+            <button type="submit" class="btn-submit">
+                <i class="bi bi-check-circle me-2"></i>
+                Vardiya Kaydet
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const tonnageInput = document.getElementById('tonnageInput');
+        const targetInput = document.getElementById('targetInput');
+        const efficiencyDisplay = document.getElementById('efficiencyDisplay');
+        const efficiencyValue = document.getElementById('efficiencyValue');
+        const efficiencyText = document.getElementById('efficiencyText');
+        const shiftSelect = document.getElementById('shiftSelect');
+
+        // Calculate efficiency
+        function calculateEfficiency() {
+            const tonnage = parseFloat(tonnageInput.value) || 0;
+            const target = parseFloat(targetInput.value) || 0;
+
+            if (tonnage > 0 && target > 0) {
+                const efficiency = (tonnage / target * 100).toFixed(1);
+                efficiencyValue.textContent = efficiency + '%';
+
+                // Efficiency text and color
+                if (efficiency >= 100) {
+                    efficiencyText.textContent = 'Mükemmel! Hedef aşıldı.';
+                    efficiencyValue.style.color = '#27ae60';
+                } else if (efficiency >= 90) {
+                    efficiencyText.textContent = 'Çok iyi! Hedefe yakın.';
+                    efficiencyValue.style.color = '#2ecc71';
+                } else if (efficiency >= 80) {
+                    efficiencyText.textContent = 'İyi seviye.';
+                    efficiencyValue.style.color = '#f39c12';
+                } else if (efficiency >= 70) {
+                    efficiencyText.textContent = 'Geliştirilmesi gerekiyor.';
+                    efficiencyValue.style.color = '#e67e22';
+                } else {
+                    efficiencyText.textContent = 'Düşük verimlilik!';
+                    efficiencyValue.style.color = '#e74c3c';
+                }
+
+                efficiencyDisplay.style.display = 'block';
+            } else {
+                efficiencyDisplay.style.display = 'none';
+            }
+        }
+
+        tonnageInput.addEventListener('input', calculateEfficiency);
+        targetInput.addEventListener('input', calculateEfficiency);
+
+        // Shift selection highlight
+        shiftSelect.addEventListener('change', function() {
+            const cards = document.querySelectorAll('.shift-card');
+            cards.forEach(card => {
+                card.style.transform = '';
+                card.style.boxShadow = '';
+            });
+
+            const value = this.value;
+            let cardClass = '';
+            if (value === '00:00-08:00') cardClass = 'night';
+            else if (value === '08:00-16:00') cardClass = 'day';
+            else if (value === '16:00-00:00') cardClass = 'evening';
+
+            if (cardClass) {
+                const selectedCard = document.querySelector(`.shift-card.${cardClass}`);
+                if (selectedCard) {
+                    selectedCard.style.transform = 'scale(1.05)';
+                    selectedCard.style.boxShadow = '0 8px 20px rgba(52, 152, 219, 0.2)';
+                }
+            }
+        });
+
+        // Form validation
+        document.getElementById('shiftForm').addEventListener('submit', function(e) {
+            let isValid = true;
+
+            const requiredFields = ['date', 'shift', 'tonnage'];
+            requiredFields.forEach(fieldName => {
+                const field = document.querySelector(`[name="${fieldName}"]`);
+                if (!field.value) {
+                    field.classList.add('is-invalid');
+                    isValid = false;
+                } else {
+                    field.classList.remove('is-invalid');
+                }
+            });
+
+            // Tonnage validation
+            const tonnage = parseFloat(tonnageInput.value);
+            if (tonnage && tonnage < 0) {
+                tonnageInput.classList.add('is-invalid');
+                isValid = false;
+            }
+
+            if (!isValid) {
+                e.preventDefault();
+                alert('Lütfen tüm gerekli alanları doldurun ve pozitif tonaj değeri girin.');
+            }
+        });
+
+        // Auto-set target tonnage suggestion
+        tonnageInput.addEventListener('blur', function() {
+            if (this.value && !targetInput.value) {
+                // Suggest 10% higher target
+                const suggestion = (parseFloat(this.value) * 1.1).toFixed(1);
+                targetInput.placeholder = `Önerilen: ${suggestion} ton`;
+            }
+        });
+    });
+</script>
+{% endblock %}

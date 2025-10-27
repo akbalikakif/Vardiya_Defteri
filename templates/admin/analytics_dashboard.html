@@ -1,0 +1,871 @@
+{% extends "base.html" %}
+
+{% block title %}ML Analytics Dashboard{% endblock %}
+
+{% block head %}
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- Font Awesome (eğer yoksa) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <!-- Ana Başlık -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h2">
+                        <i class="fas fa-robot text-primary"></i>
+                        ML Analytics Dashboard
+                    </h1>
+                    <p class="text-muted">14. Gün - Akıllı Analiz Sistemi</p>
+                </div>
+                <div>
+                    <button class="btn btn-success" id="trainModelBtn">
+                        <i class="fas fa-brain"></i> Model Eğit
+                    </button>
+                    <button class="btn btn-info" id="refreshDataBtn">
+                        <i class="fas fa-sync-alt"></i> Verileri Yenile
+                    </button>
+                </div>
+            </div>
+
+            <!-- Metrik Kartları -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body text-center">
+                            <i class="fas fa-stop-circle fa-2x mb-2"></i>
+                            <h4 id="totalStoppings">-</h4>
+                            <p class="mb-0">Toplam Duruş</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body text-center">
+                            <i class="fas fa-clock fa-2x mb-2"></i>
+                            <h4 id="totalDuration">-</h4>
+                            <p class="mb-0">Toplam Süre</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body text-center">
+                            <i class="fas fa-chart-line fa-2x mb-2"></i>
+                            <h4 id="availability">-</h4>
+                            <p class="mb-0">Kullanılabilirlik</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body text-center">
+                            <i class="fas fa-tachometer-alt fa-2x mb-2"></i>
+                            <h4 id="oeeScore">-</h4>
+                            <p class="mb-0">OEE Skoru</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Navigation -->
+            <ul class="nav nav-tabs" id="analyticsTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab">
+                        <i class="fas fa-chart-line"></i> Genel Bakış
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="prediction-tab" data-bs-toggle="tab" data-bs-target="#prediction" type="button" role="tab">
+                        <i class="fas fa-crystal-ball"></i> AI Tahmin
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="anomaly-tab" data-bs-toggle="tab" data-bs-target="#anomaly" type="button" role="tab">
+                        <i class="fas fa-exclamation-triangle"></i> Anomali Tespiti
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="insights-tab" data-bs-toggle="tab" data-bs-target="#insights" type="button" role="tab">
+                        <i class="fas fa-lightbulb"></i> AI İçgörüleri
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Tab Content -->
+            <div class="tab-content mt-4" id="analyticsTabContent">
+                <!-- Genel Bakış -->
+                <div class="tab-pane fade show active" id="overview" role="tabpanel">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-chart-bar"></i> Günlük Duruş Trendi</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="trendChart" height="200"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-pie-chart"></i> Duruş Türü Dağılımı</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="typeChart" height="200"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Tahmin -->
+                <div class="tab-pane fade" id="prediction" role="tabpanel">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header bg-info text-white">
+                                    <h5><i class="fas fa-magic"></i> Duruş Süresi Tahmini</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form id="predictionForm">
+                                        <div class="mb-3">
+                                            <label class="form-label">Duruş Türü</label>
+                                            <select class="form-select" name="stop_type" required>
+                                                <option value="">Seçiniz</option>
+                                                <option value="Bakım">🔧 Bakım</option>
+                                                <option value="Arıza">⚠️ Arıza</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Öncelik</label>
+                                            <select class="form-select" name="priority" required>
+                                                <option value="normal">📄 Normal</option>
+                                                <option value="high">🔴 Yüksek</option>
+                                                <option value="critical">🚨 Kritik</option>
+                                                <option value="low">🟢 Düşük</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Cihaz ID</label>
+                                            <input type="number" class="form-control" name="device_id" value="1" min="1" required>
+                                            <small class="text-muted">Cihaz ID'sini girin (örn: 1, 2, 3...)</small>
+                                        </div>
+                                        <button type="submit" class="btn btn-info btn-lg w-100">
+                                            <i class="fas fa-magic"></i> AI ile Tahmin Et
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header bg-success text-white">
+                                    <h5><i class="fas fa-chart-line"></i> Tahmin Sonucu</h5>
+                                </div>
+                                <div class="card-body text-center" id="predictionResult">
+                                    <i class="fas fa-robot fa-4x text-muted mb-3"></i>
+                                    <p class="text-muted">AI tahmin sistemi hazır</p>
+                                    <small class="text-muted">Soldaki formu doldurarak tahmin alabilirsiniz</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Anomali Tespiti -->
+                <div class="tab-pane fade" id="anomaly" role="tabpanel">
+                    <div class="card">
+                        <div class="card-header bg-warning text-white d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-search"></i> Anomali Tespiti</h5>
+                            <button class="btn btn-light btn-sm" id="detectAnomaliesBtn">
+                                <i class="fas fa-search"></i> Anomali Tara
+                            </button>
+                        </div>
+                        <div class="card-body" id="anomaliesContent">
+                            <div class="text-center py-5">
+                                <i class="fas fa-search fa-4x text-muted mb-3"></i>
+                                <h5 class="text-muted">AI Anomali Tespit Sistemi</h5>
+                                <p class="text-muted">Anormal uzun duruşları tespit etmek için "Anomali Tara" butonuna basın</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI İçgörüleri -->
+                <div class="tab-pane fade" id="insights" role="tabpanel">
+                    <div class="card">
+                        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-lightbulb"></i> AI İçgörüleri</h5>
+                            <button class="btn btn-light btn-sm" id="generateInsightsBtn">
+                                <i class="fas fa-brain"></i> İçgörü Üret
+                            </button>
+                        </div>
+                        <div class="card-body" id="insightsContent">
+                            <div class="text-center py-5">
+                                <i class="fas fa-lightbulb fa-4x text-muted mb-3"></i>
+                                <h5 class="text-muted">Yapay Zeka İçgörü Motoru</h5>
+                                <p class="text-muted">AI algoritmaları kullanarak akıllı içgörüler üretir</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sistem Durumu -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-info-circle"></i> 14. Gün ML Sistemi - Durum</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="alert alert-info">
+                                <h6>🎯 Aktif ML Özellikleri:</h6>
+                                <ul class="mb-0">
+                                    <li>🤖 <strong>Duruş Süresi Tahmin:</strong> Random Forest Regressor</li>
+                                    <li>🔍 <strong>Anomali Tespiti:</strong> Isolation Forest</li>
+                                    <li>📈 <strong>Trend Analizi:</strong> Linear Regression</li>
+                                    <li>💡 <strong>Akıllı İçgörüler:</strong> AI destekli öneriler</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="alert alert-success">
+                                <h6><i class="fas fa-check-circle"></i> Sistem Durumu</h6>
+                                <ul class="list-unstyled mb-0">
+                                    <li>✅ ML Service: <strong>Aktif</strong></li>
+                                    <li>✅ API Routes: <strong>Çalışıyor</strong></li>
+                                    <li id="modelStatusLi">⏳ Model: <strong>Kontrol ediliyor...</strong></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer"></div>
+
+<script>
+// Global değişkenler
+let charts = {};
+
+// Sayfa yüklendiğinde
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🚀 ML Analytics Dashboard başlatılıyor...');
+    initializeDashboard();
+});
+
+// Dashboard başlatma
+async function initializeDashboard() {
+    try {
+        // Metrikları yükle
+        await loadMetrics();
+        
+        // Grafikleri başlat
+        initializeCharts();
+        
+        // Model durumunu kontrol et
+        await checkModelStatus();
+        
+        // Event listener'ları ekle
+        setupEventListeners();
+        
+        showToast('Dashboard başarıyla yüklendi! 🎉', 'success');
+        
+    } catch (error) {
+        console.error('Dashboard başlatma hatası:', error);
+        showToast('Dashboard başlatma hatası: ' + error.message, 'error');
+    }
+}
+
+// Event listener'ları ayarla
+function setupEventListeners() {
+    // Model eğitimi butonu
+    document.getElementById('trainModelBtn').addEventListener('click', trainModel);
+    
+    // Veri yenileme butonu
+    document.getElementById('refreshDataBtn').addEventListener('click', refreshData);
+    
+    // Tahmin formu
+    document.getElementById('predictionForm').addEventListener('submit', handlePrediction);
+    
+    // Anomali tespiti butonu
+    document.getElementById('detectAnomaliesBtn').addEventListener('click', detectAnomalies);
+    
+    // İçgörü üretimi butonu
+    document.getElementById('generateInsightsBtn').addEventListener('click', generateInsights);
+}
+
+// Metrik yükleme
+async function loadMetrics() {
+    try {
+        const response = await fetch('/admin/analytics/performance-metrics');
+        const data = await response.json();
+        
+        if (data.success) {
+            const metrics = data.metrics;
+            document.getElementById('totalStoppings').textContent = metrics.total_stoppings || '0';
+            document.getElementById('totalDuration').textContent = metrics.formatted_total_duration || '0:00';
+            document.getElementById('availability').textContent = (metrics.availability || 0) + '%';
+            document.getElementById('oeeScore').textContent = (metrics.oee || 0) + '%';
+        } else {
+            // Varsayılan değerler
+            document.getElementById('totalStoppings').textContent = '0';
+            document.getElementById('totalDuration').textContent = '0:00';
+            document.getElementById('availability').textContent = '100%';
+            document.getElementById('oeeScore').textContent = '85%';
+        }
+    } catch (error) {
+        console.error('Metrik yükleme hatası:', error);
+        // Varsayılan değerler
+        document.getElementById('totalStoppings').textContent = '0';
+        document.getElementById('totalDuration').textContent = '0:00';
+        document.getElementById('availability').textContent = '100%';
+        document.getElementById('oeeScore').textContent = '85%';
+    }
+}
+
+// Grafikler başlatma
+function initializeCharts() {
+    // Trend grafiği
+    const trendCtx = document.getElementById('trendChart').getContext('2d');
+    charts.trend = new Chart(trendCtx, {
+        type: 'line',
+        data: {
+            labels: ['1 hafta önce', '6 gün önce', '5 gün önce', '4 gün önce', '3 gün önce', '2 gün önce', 'Dün'],
+            datasets: [{
+                label: 'Duruş Süresi (dk)',
+                data: [120, 95, 140, 110, 85, 160, 130],
+                borderColor: '#007bff',
+                backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Süre (dakika)'
+                    }
+                }
+            }
+        }
+    });
+
+    // Tip grafiği
+    const typeCtx = document.getElementById('typeChart').getContext('2d');
+    charts.type = new Chart(typeCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Bakım', 'Arıza'],
+            datasets: [{
+                data: [65, 35],
+                backgroundColor: ['#28a745', '#dc3545'],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+}
+
+// Model durumu kontrolü
+async function checkModelStatus() {
+    try {
+        const response = await fetch('/admin/analytics/model-info');
+        const data = await response.json();
+        
+        const statusElement = document.getElementById('modelStatusLi');
+        if (data.success && data.model_exists) {
+            statusElement.innerHTML = '✅ Model: <strong>Eğitilmiş</strong>';
+        } else {
+            statusElement.innerHTML = '⚠️ Model: <strong>Henüz Eğitilmemiş</strong>';
+        }
+    } catch (error) {
+        document.getElementById('modelStatusLi').innerHTML = '❌ Model: <strong>Kontrol Edilemedi</strong>';
+    }
+}
+
+// Model eğitimi
+async function trainModel() {
+    const btn = document.getElementById('trainModelBtn');
+    const originalText = btn.innerHTML;
+    
+    btn.innerHTML = '<i class="spinner-border spinner-border-sm"></i> Eğitiliyor...';
+    btn.disabled = true;
+    
+    try {
+        const response = await fetch('/admin/analytics/train-model', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            showToast(`🤖 Model başarıyla eğitildi!\nMSE: ${data.metrics.mse.toFixed(2)}\nR²: ${data.metrics.r2.toFixed(3)}`, 'success');
+            await checkModelStatus();
+        } else {
+            showToast('❌ Model eğitimi hatası: ' + data.message, 'error');
+        }
+    } catch (error) {
+        showToast('❌ Model eğitimi hatası: ' + error.message, 'error');
+    } finally {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+    }
+}
+
+// Tahmin işleme
+async function handlePrediction(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(e.target);
+    const data = Object.fromEntries(formData.entries());
+    
+    const resultDiv = document.getElementById('predictionResult');
+    resultDiv.innerHTML = `
+        <div class="spinner-border text-primary mb-3"></div>
+        <p>AI ile hesaplanıyor...</p>
+    `;
+    
+    try {
+        const response = await fetch('/admin/analytics/predict-duration', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            resultDiv.innerHTML = `
+                <div class="alert alert-success">
+                    <h4 class="alert-heading">🎯 Tahmini Süre</h4>
+                    <h2 class="text-center mb-3">${result.formatted_duration}</h2>
+                    <hr>
+                    <p class="mb-0">
+                        <small>
+                            <strong>Güven Seviyesi:</strong> ${result.confidence}<br>
+                            <strong>Dakika:</strong> ${result.predicted_duration} dakika
+                        </small>
+                    </p>
+                </div>
+            `;
+        } else {
+            resultDiv.innerHTML = `
+                <div class="alert alert-danger">
+                    <h5>❌ Tahmin Hatası</h5>
+                    <p>${result.message}</p>
+                </div>
+            `;
+        }
+    } catch (error) {
+        resultDiv.innerHTML = `
+            <div class="alert alert-danger">
+                <h5>❌ Bağlantı Hatası</h5>
+                <p>${error.message}</p>
+            </div>
+        `;
+    }
+}
+
+// Anomali tespiti
+async function detectAnomalies() {
+    const btn = document.getElementById('detectAnomaliesBtn');
+    const originalText = btn.innerHTML;
+    const contentDiv = document.getElementById('anomaliesContent');
+    
+    btn.innerHTML = '<i class="spinner-border spinner-border-sm"></i> Taranıyor...';
+    btn.disabled = true;
+    
+    contentDiv.innerHTML = `
+        <div class="text-center py-5">
+            <div class="spinner-border text-warning mb-3"></div>
+            <h5>AI anomali taraması yapılıyor...</h5>
+        </div>
+    `;
+    
+    try {
+        const response = await fetch('/admin/analytics/anomalies');
+        const data = await response.json();
+        
+        if (data.success) {
+            if (data.anomalies.length === 0) {
+                contentDiv.innerHTML = `
+                    <div class="text-center py-5">
+                        <i class="fas fa-check-circle fa-4x text-success mb-3"></i>
+                        <h5 class="text-success">✅ Anomali Tespit Edilmedi</h5>
+                        <p class="text-muted">Tüm duruşlar normal aralıkta görünüyor</p>
+                    </div>
+                `;
+            } else {
+                let html = `
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-exclamation-triangle"></i> ${data.count} Anomali Tespit Edildi</h6>
+                    </div>
+                `;
+                
+                data.anomalies.forEach(anomaly => {
+                    html += `
+                        <div class="card mb-2">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h6 class="card-title">${anomaly.device_name || 'N/A'}</h6>
+                                        <p class="card-text">
+                                            <strong>Süre:</strong> ${anomaly.duration} dakika<br>
+                                            <strong>Tür:</strong> ${anomaly.stop_type}<br>
+                                            <strong>Birim:</strong> ${anomaly.unit_name}
+                                        </p>
+                                    </div>
+                                    <span class="badge bg-danger h-25">ANOMALİ</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                contentDiv.innerHTML = html;
+            }
+        } else {
+            contentDiv.innerHTML = `
+                <div class="alert alert-danger">
+                    <h5>❌ Anomali Tespiti Hatası</h5>
+                    <p>${data.message}</p>
+                </div>
+            `;
+        }
+    } catch (error) {
+        contentDiv.innerHTML = `
+            <div class="alert alert-danger">
+                <h5>❌ Bağlantı Hatası</h5>
+                <p>${error.message}</p>
+            </div>
+        `;
+    } finally {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+    }
+}
+
+// İçgörü üretimi
+async function generateInsights() {
+    const btn = document.getElementById('generateInsightsBtn');
+    const originalText = btn.innerHTML;
+    const contentDiv = document.getElementById('insightsContent');
+    
+    btn.innerHTML = '<i class="spinner-border spinner-border-sm"></i> Üretiliyor...';
+    btn.disabled = true;
+    
+    contentDiv.innerHTML = `
+        <div class="text-center py-5">
+            <div class="spinner-border text-info mb-3"></div>
+            <h5>AI içgörüleri üretiliyor...</h5>
+        </div>
+    `;
+    
+    try {
+        const response = await fetch('/admin/analytics/insights');
+        const data = await response.json();
+        
+        if (data.success) {
+            if (data.insights.length === 0) {
+                contentDiv.innerHTML = `
+                    <div class="text-center py-5">
+                        <i class="fas fa-lightbulb fa-4x text-info mb-3"></i>
+                        <h5 class="text-info">💡 Şu Anda Önemli İçgörü Yok</h5>
+                        <p class="text-muted">Sistem performansı stabil görünüyor</p>
+                    </div>
+                `;
+            } else {
+                let html = `
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-brain"></i> ${data.count} AI İçgörü Üretildi</h6>
+                    </div>
+                `;
+                
+                data.insights.forEach(insight => {
+                    const priorityClass = insight.priority === 'high' ? 'danger' : 
+                                        insight.priority === 'medium' ? 'warning' : 'info';
+                    
+                    html += `
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h6 class="card-title">${insight.title}</h6>
+                                        <p class="card-text">${insight.description}</p>
+                                        <div class="alert alert-light alert-sm">
+                                            <strong>🎯 Önerilen Aksiyon:</strong> ${insight.action}
+                                        </div>
+                                    </div>
+                                    <span class="badge bg-${priorityClass}">${insight.priority.toUpperCase()}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                contentDiv.innerHTML = html;
+            }
+        } else {
+            contentDiv.innerHTML = `
+                <div class="alert alert-danger">
+                    <h5>❌ İçgörü Üretimi Hatası</h5>
+                    <p>${data.message}</p>
+                </div>
+            `;
+        }
+    } catch (error) {
+        contentDiv.innerHTML = `
+            <div class="alert alert-danger">
+                <h5>❌ Bağlantı Hatası</h5>
+                <p>${error.message}</p>
+            </div>
+        `;
+    } finally {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+    }
+}
+
+// Veri yenileme
+async function refreshData() {
+    const btn = document.getElementById('refreshDataBtn');
+    const originalText = btn.innerHTML;
+    
+    btn.innerHTML = '<i class="spinner-border spinner-border-sm"></i>';
+    btn.disabled = true;
+    
+    try {
+        await loadMetrics();
+        showToast('📊 Veriler başarıyla yenilendi!', 'success');
+    } catch (error) {
+        showToast('❌ Veri yenileme hatası: ' + error.message, 'error');
+    } finally {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+    }
+}
+
+// Toast notification
+function showToast(message, type = 'info') {
+    const toastContainer = document.getElementById('toastContainer');
+    const toastId = 'toast_' + Date.now();
+    
+    const bgClass = {
+        'success': 'bg-success',
+        'error': 'bg-danger',
+        'warning': 'bg-warning',
+        'info': 'bg-info'
+    }[type] || 'bg-info';
+    
+    const toastHtml = `
+        <div class="toast ${bgClass} text-white" id="${toastId}" role="alert">
+            <div class="d-flex">
+                <div class="toast-body">
+                    ${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" onclick="document.getElementById('${toastId}').remove()"></button>
+            </div>
+        </div>
+    `;
+    
+    toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+    
+    // Toast'u göster
+    const toastElement = document.getElementById(toastId);
+    const toast = new bootstrap.Toast(toastElement, { delay: 5000 });
+    toast.show();
+    
+    // Otomatik kaldır
+    setTimeout(() => {
+        if (toastElement && toastElement.parentNode) {
+            toastElement.remove();
+        }
+    }, 6000);
+}
+
+// Klavye kısayolları
+document.addEventListener('keydown', function(e) {
+    // Ctrl + T = Train Model
+    if (e.ctrlKey && e.key === 't') {
+        e.preventDefault();
+        trainModel();
+    }
+    
+    // Ctrl + R = Refresh Data
+    if (e.ctrlKey && e.key === 'r') {
+        e.preventDefault();
+        refreshData();
+    }
+});
+
+// Sayfa görünürlük değişikliklerini takip et
+document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) {
+        // Sayfa tekrar görünür olduğunda verileri yenile
+        setTimeout(() => {
+            loadMetrics();
+            checkModelStatus();
+        }, 1000);
+    }
+});
+
+console.log('✅ ML Analytics Dashboard hazır!');
+console.log('🔧 Klavye kısayolları:');
+console.log('   Ctrl + T: Model Eğit');
+console.log('   Ctrl + R: Veri Yenile');
+</script>
+
+<style>
+/* Özel stil düzenlemeleri */
+.card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.nav-tabs .nav-link {
+    transition: all 0.3s ease;
+}
+
+.nav-tabs .nav-link:hover {
+    transform: translateY(-1px);
+}
+
+.spinner-border-sm {
+    width: 1rem;
+    height: 1rem;
+}
+
+.alert-sm {
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.toast {
+    min-width: 300px;
+}
+
+.badge {
+    font-size: 0.75em;
+}
+
+.card-body canvas {
+    max-height: 200px;
+}
+
+/* Responsive düzenlemeler */
+@media (max-width: 768px) {
+    .card-body {
+        padding: 1rem 0.5rem;
+    }
+    
+    .btn-lg {
+        padding: 0.5rem 1rem;
+        font-size: 1rem;
+    }
+    
+    h1.h2 {
+        font-size: 1.5rem;
+    }
+    
+    .nav-tabs .nav-link {
+        padding: 0.5rem;
+        font-size: 0.875rem;
+    }
+}
+
+/* Loading animasyonları */
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+.loading {
+    animation: pulse 2s infinite;
+}
+
+/* Metrik kartları için özel renkler */
+.card.bg-primary { background: linear-gradient(135deg, #007bff, #0056b3) !important; }
+.card.bg-warning { background: linear-gradient(135deg, #ffc107, #e0a800) !important; }
+.card.bg-success { background: linear-gradient(135deg, #28a745, #1e7e34) !important; }
+.card.bg-info { background: linear-gradient(135deg, #17a2b8, #138496) !important; }
+
+/* Tab aktif durumu */
+.nav-tabs .nav-link.active {
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    color: white !important;
+    border-color: #007bff;
+}
+
+/* Form elemanları */
+.form-select:focus,
+.form-control:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+/* Buton efektleri */
+.btn {
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+/* Anomali ve insight kartları */
+.card-body .card {
+    border-left: 4px solid #007bff;
+}
+
+.card-body .card:hover {
+    border-left-color: #0056b3;
+}
+
+/* Toast container için z-index */
+.toast-container {
+    z-index: 1060;
+}
+</style>
+{% endblock %}

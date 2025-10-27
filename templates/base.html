@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if title %}{{ title }} - {{ PROJECT_NAME }}{% else %}{{ PROJECT_NAME }}{% endif %}</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile-polish-safe.css') }}">
+
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #34495e;
+            --accent-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-bg: #f8f9fa;
+            --dark-text: #2c3e50;
+            --border-radius: 12px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 15px rgba(0,0,0,0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow-y: scroll;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--light-bg);
+            color: var(--dark-text);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Brand Header - Mobile Optimized */
+        .brand-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 0.75rem 0;
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .brand-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1rem;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .brand-icon {
+            font-size: 1.75rem;
+        }
+
+        .brand-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        /* DÜZELTME 1: Profil Dropdown Menüsü */
+        .user-info {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: rgba(255,255,255,0.1);
+            padding: 0.5rem 0.75rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+        }
+
+        .user-info:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .user-details {
+            display: none;
+        }
+
+        /* Profile Dropdown */
+        .profile-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            min-width: 200px;
+            z-index: 1001;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .user-info:hover .profile-dropdown {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .profile-dropdown::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            right: 20px;
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-bottom: 8px solid white;
+        }
+
+        .profile-dropdown a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            color: var(--dark-text);
+            text-decoration: none;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 0.9rem;
+            transition: background 0.2s ease;
+        }
+
+        .profile-dropdown a:hover {
+            background: #f8f9fa;
+        }
+
+        .profile-dropdown a:last-child {
+            border-bottom: none;
+            border-radius: 0 0 10px 10px;
+        }
+
+        .profile-dropdown a:first-child {
+            border-radius: 10px 10px 0 0;
+        }
+
+        .logout-btn-dropdown {
+            color: var(--danger-color) !important;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        /* Mobile-First Navigation */
+        .main-navbar {
+            background: white;
+            box-shadow: var(--shadow-sm);
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .navbar-toggler {
+            border: none;
+            padding: 0.5rem;
+        }
+
+        .navbar-toggler:focus {
+            box-shadow: none;
+        }
+
+        .navbar-nav {
+            padding: 0.5rem 0;
+        }
+
+        .nav-item {
+            margin: 0.25rem 0;
+        }
+
+        .nav-link {
+            color: var(--dark-text);
+            font-weight: 500;
+            padding: 0.75rem 1rem;
+            border-radius: var(--border-radius);
+            margin: 0 0.25rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: var(--accent-color);
+            color: white !important;
+            transform: translateY(-1px);
+        }
+
+        .nav-link i {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Dropdown menu styles */
+        .dropdown-menu {
+            border: none;
+            box-shadow: var(--shadow-md);
+            border-radius: var(--border-radius);
+            padding: 0.5rem 0;
+            margin-top: 0.5rem;
+        }
+
+        .dropdown-item {
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .dropdown-item:hover {
+            background: var(--light-bg);
+            padding-left: 1.25rem;
+        }
+
+        .dropdown-item i {
+            width: 18px;
+            text-align: center;
+        }
+
+        /* Content Container */
+        .main-container {
+            flex: 1;
+            padding: 1rem;
+            max-width: 100%;
+        }
+
+        .content-wrapper {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            animation: fadeInUp 0.5s ease;
+            min-height: calc(100vh - 200px);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Page Title */
+        .page-title {
+            color: var(--dark-text);
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--accent-color);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .page-title i {
+            color: var(--accent-color);
+            font-size: 1.5rem;
+        }
+
+        /* Touch-Friendly Buttons */
+        .btn {
+            min-height: 44px;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* DÜZELTME 2: Footer - Çalışan Linklerle */
+        footer {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 20px 0;
+            margin-top: auto;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 0 20px;
+            gap: 15px;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: rgba(255,255,255,0.9);
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .footer-links a:hover {
+            background-color: rgba(255,255,255,0.1);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .footer-links a i {
+            font-size: 16px;
+        }
+
+        /* Alert Messages */
+        .alert-custom {
+            border-radius: var(--border-radius);
+            border: none;
+            box-shadow: var(--shadow-sm);
+            animation: slideInDown 0.5s ease;
+            position: relative;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 576px) {
+            .main-container {
+                padding: 0.5rem;
+            }
+
+            .content-wrapper {
+                padding: 1rem;
+                border-radius: 0;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .page-title i {
+                font-size: 1.3rem;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .main-container {
+                padding: 2rem;
+            }
+
+            .brand-container {
+                padding: 0 1.5rem;
+            }
+
+            .user-details {
+                display: block;
+                font-size: 0.85rem;
+            }
+
+            .brand-title {
+                font-size: 1.5rem;
+            }
+
+            .footer-content {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                text-align: left;
+            }
+
+            .footer-links {
+                margin-top: 0;
+            }
+        }
+
+        @media (min-width: 992px) {
+            .main-container {
+                padding: 2rem;
+            }
+
+            .content-wrapper {
+                padding: 2.5rem;
+            }
+        }
+
+        /* Mobile Footer */
+        @media (max-width: 768px) {
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+
+            .footer-links {
+                justify-content: center;
+                gap: 15px;
+            }
+
+            .footer-links a {
+                font-size: 13px;
+                padding: 6px 10px;
+            }
+        }
+
+        /* Touch improvements */
+        @media (pointer: coarse) {
+            .btn {
+                min-height: 48px;
+                padding: 1rem 1.5rem;
+            }
+
+            .nav-link {
+                min-height: 48px;
+            }
+
+            .table th, .table td {
+                padding: 1rem 0.75rem;
+            }
+        }
+
+        /* Focus visible for keyboard navigation */
+        .btn:focus-visible,
+        .nav-link:focus-visible,
+        .form-control:focus-visible {
+            outline: 2px solid var(--accent-color);
+            outline-offset: 2px;
+        }
+    </style>
+
+    {% block styles %}{% endblock %}
+</head>
+<body>
+    <!-- Brand Header -->
+    <header class="brand-header">
+        <div class="brand-container">
+            <a href="{{ url_for('main.index') if current_user.is_authenticated else url_for('auth.login') }}" class="brand-logo">
+                <i class="bi bi-building-gear brand-icon"></i>
+                <h1 class="brand-title">{{ PROJECT_NAME or 'Vardiya Defteri' }}</h1>
+            </a>
+
+            {% if current_user.is_authenticated %}
+            <!-- DÜZELTME 1: Profil Dropdown ile User Info -->
+            <div class="user-info">
+                <div class="user-avatar">
+                    <i class="bi bi-person-circle"></i>
+                </div>
+                <div class="user-details">
+                    <div style="font-weight: 500;">{{ current_user.full_name or current_user.username }}</div>
+                    <small style="opacity: 0.8;">{{ get_user_role_display(current_user.role) if get_user_role_display else current_user.role }}</small>
+                </div>
+                <i class="bi bi-chevron-down ms-1" style="font-size: 0.8rem;"></i>
+
+                <!-- Profile Dropdown Menu -->
+                <div class="profile-dropdown">
+                    <a href="{{ url_for('main.user_settings') }}">
+                        <i class="bi bi-gear"></i>
+                        <span>Kullanıcı Ayarları</span>
+                    </a>
+                    <a href="{{ url_for('main.user_profile') }}">
+                        <i class="bi bi-person"></i>
+                        <span>Profil Bilgileri</span>
+                    </a>
+                    {% if current_user.can_edit() %}
+                    <a href="{{ url_for('admin.notification_settings_list') }}">
+                        <i class="bi bi-bell"></i>
+                        <span>Bildirim Ayarları</span>
+                    </a>
+                    {% endif %}
+                    <a href="{{ url_for('main.email_status') }}">
+                        <i class="bi bi-envelope-check"></i>
+                        <span>Email Durumu</span>
+                    </a>
+                    <a href="{{ url_for('auth.logout') }}" class="logout-btn-dropdown">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Çıkış Yap</span>
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- Navigation Bar -->
+    {% if current_user.is_authenticated %}
+    <nav class="navbar navbar-expand-lg main-navbar">
+        <div class="container-fluid">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <i class="bi bi-list"></i>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav w-100">
+                    {% if current_user.can_edit() %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}" href="{{ url_for('main.dashboard') }}">
+                            <i class="bi bi-speedometer2"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    <!-- İstatistikler Sayfası -->
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'main.statistics' %}active{% endif %}" href="{{ url_for('main.statistics') }}">
+                            <i class="bi bi-graph-up-arrow"></i>
+                            <span>İstatistikler</span>
+                        </a>
+                    </li>
+
+                    {% if current_user.can_edit() %}
+                    <!-- DÜZELTME 3: Admin Dropdown - Email Template Düzeltildi -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-gear"></i> Admin
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('admin.list_units') }}">
+                                <i class="bi bi-building"></i> Birimler
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('admin.list_devices') }}">
+                                <i class="bi bi-cpu"></i> Cihazlar
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('admin.list_locations') }}">
+                                <i class="bi bi-geo-alt"></i> Lokasyonlar
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <!-- Email Yönetimi Düzeltildi -->
+                            <li><a class="dropdown-item" href="{{ url_for('admin.email_notifications') }}">
+                                <i class="bi bi-envelope-at"></i> Email Yönetimi
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('admin.send_test_email') }}">
+                                <i class="bi bi-send"></i> Test Email Gönder
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('admin.analytics_dashboard') }}">
+                                <i class="bi bi-graph-up"></i> ML Analytics
+                            </a></li>
+                        </ul>
+                    </li>
+
+                    <!-- Ekleme Menüsü -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="ekle-dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-plus-circle"></i>
+                            <span>Ekle</span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('admin.add_stopping') }}">
+                                <i class="bi bi-exclamation-triangle"></i> Duruş Ekle
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('admin.add_shift') }}">
+                                <i class="bi bi-clock"></i> Vardiya Ekle
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('admin.add_unit') }}">
+                                <i class="bi bi-building-add"></i> Birim Ekle
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('admin.add_device') }}">
+                                <i class="bi bi-cpu-fill"></i> Cihaz Ekle
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('admin.add_location') }}">
+                                <i class="bi bi-geo-alt-fill"></i> Lokasyon Ekle
+                            </a></li>
+                        </ul>
+                    </li>
+                    {% endif %}
+
+                    <!-- Raporlar -->
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'main.reports' %}active{% endif %}" href="{{ url_for('main.reports') }}">
+                            <i class="bi bi-file-earmark-text"></i>
+                            <span>Raporlar</span>
+                        </a>
+                    </li>
+
+                    <!-- Duruşları Göster -->
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'main.show_stoppings' %}active{% endif %}" href="{{ url_for('main.show_stoppings') }}">
+                            <i class="bi bi-list-ul"></i>
+                            <span>Duruşlar</span>
+                        </a>
+                    </li>
+
+                    <!-- Destek -->
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'main.support' %}active{% endif %}" href="{{ url_for('main.support') }}">
+                            <i class="bi bi-question-circle"></i>
+                            <span>Destek</span>
+                        </a>
+                    </li>
+
+                    <!-- Dokümantasyon -->
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'main.documentation' %}active{% endif %}" href="{{ url_for('main.documentation') }}">
+                            <i class="bi bi-book"></i>
+                            <span>Kılavuz</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container mt-3">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show alert-custom" role="alert">
+                        <i class="bi bi-{{ 'exclamation-triangle' if category == 'error' else 'info-circle' if category == 'info' else 'check-circle' if category == 'success' else 'exclamation-circle' }}"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <div class="main-container">
+        <div class="content-wrapper">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <!-- DÜZELTME 2: Footer - Çalışan Linklerle -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-info">
+                <span>&copy; 2024 {{ PROJECT_NAME or 'Vardiya Defteri' }}. Tüm hakları saklıdır.</span>
+            </div>
+            <div class="footer-links">
+                <a href="{{ url_for('main.support') }}">
+                    <i class="bi bi-envelope"></i> Destek
+                </a>
+                <a href="{{ url_for('main.documentation') }}">
+                    <i class="bi bi-book"></i> Dokümantasyon
+                </a>
+                <a href="{{ url_for('main.user_settings') }}">
+                    <i class="bi bi-gear"></i> Ayarlar
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Mobile Utilities JS -->
+    <script src="{{ url_for('static', filename='js/mobile-utils.js') }}"></script>
+
+    <script>
+        // Auto-hide alerts after 5 seconds
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(alert => {
+                const bsAlert = bootstrap.Alert.getInstance(alert) || new bootstrap.Alert(alert);
+                if (bsAlert) {
+                    bsAlert.close();
+                }
+            });
+        }, 5000);
+
+        // Mobile navbar auto-close after link click
+        document.querySelectorAll('.navbar-nav .nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                const navbar = document.querySelector('.navbar-collapse');
+                if (navbar && navbar.classList.contains('show')) {
+                    const bsCollapse = bootstrap.Collapse.getInstance(navbar);
+                    if (bsCollapse) {
+                        bsCollapse.hide();
+                    }
+                }
+            });
+        });
+
+        // Simple navbar functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-close navbar after clicking dropdown items on mobile
+            document.querySelectorAll('.dropdown-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    // Check if we're on mobile
+                    if (window.innerWidth < 992) {
+                        const navbarCollapse = document.querySelector('.navbar-collapse');
+                        if (navbarCollapse && navbarCollapse.classList.contains('show')) {
+                            const bsCollapse = new bootstrap.Collapse(navbarCollapse);
+                            bsCollapse.hide();
+                        }
+                    }
+                });
+            });
+
+            // Profile dropdown click handling
+            const userInfo = document.querySelector('.user-info');
+            if (userInfo) {
+                userInfo.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const dropdown = this.querySelector('.profile-dropdown');
+                    if (dropdown) {
+                        dropdown.style.opacity = dropdown.style.opacity === '1' ? '0' : '1';
+                        dropdown.style.visibility = dropdown.style.visibility === 'visible' ? 'hidden' : 'visible';
+                    }
+                });
+
+                // Close dropdown when clicking outside
+                document.addEventListener('click', function(e) {
+                    if (!userInfo.contains(e.target)) {
+                        const dropdown = userInfo.querySelector('.profile-dropdown');
+                        if (dropdown) {
+                            dropdown.style.opacity = '0';
+                            dropdown.style.visibility = 'hidden';
+                        }
+                    }
+                });
+            }
+        });
+
+        function showToast(message, type) {
+            alert('[' + (type || 'info').toUpperCase() + '] ' + message);
+        }
+    </script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

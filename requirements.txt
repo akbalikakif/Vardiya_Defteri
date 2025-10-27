@@ -1,0 +1,86 @@
+# 14. GÜN: Updated Requirements.txt with ML/Analytics Libraries
+
+# Core Flask dependencies
+Flask==2.3.3
+Flask-SQLAlchemy==3.0.5
+Flask-Migrate==4.0.5
+Flask-Login==0.6.3
+Flask-Mail==0.9.1
+Flask-WTF==1.1.1
+WTForms==3.0.1
+Werkzeug==2.3.7
+
+# Database
+SQLAlchemy==2.0.21
+
+# Email validation
+email-validator==2.0.0
+
+# PDF generation
+reportlab==4.0.4
+
+# Excel operations
+openpyxl==3.1.2
+
+# Development and testing
+python-dotenv==1.0.0
+
+# Security
+bcrypt==4.0.1
+
+# Date/time handling
+python-dateutil==2.8.2
+
+# =====================================
+# 14. GÜN: ML & Analytics Dependencies
+# =====================================
+
+# Core Data Science Libraries
+pandas==2.1.1
+numpy==1.26.0
+
+# Machine Learning
+scikit-learn==1.3.0
+joblib==1.3.2
+
+# Data Visualization (Optional - backend için)
+matplotlib==3.7.2
+seaborn==0.12.2
+
+# Statistical Analysis
+scipy==1.11.1
+statsmodels==0.14.0
+
+# Performance & Memory
+psutil==5.9.5
+
+# Progress bars and utilities
+tqdm==4.66.1
+
+# JSON handling improvements
+ujson==5.8.0
+
+# Caching (for ML models)
+diskcache==5.6.3
+
+# =====================================
+# Optional Advanced ML Libraries
+# =====================================
+
+# Time Series Analysis (uncomment if needed)
+# prophet==1.1.4
+
+# Deep Learning (uncomment if needed)
+# tensorflow==2.13.0
+# torch==2.0.1
+
+# Advanced Visualization (uncomment if needed)
+# plotly==5.15.0
+# bokeh==3.2.1
+
+# Feature Engineering (uncomment if needed)
+# feature-engine==1.6.2
+
+# Model Interpretation (uncomment if needed)
+# shap==0.42.1
+# lime==0.2.0.1

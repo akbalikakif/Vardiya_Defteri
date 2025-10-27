@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+
+{% block styles %}
+<style>
+    .form-header {
+        background: linear-gradient(135deg, #9b59b6, #8e44ad);
+        color: white;
+        padding: 2rem 0;
+        margin: -30px -30px 30px -30px;
+        border-radius: 0 0 20px 20px;
+    }
+
+    .form-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-container {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        padding: 2rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        display: block;
+    }
+
+    .form-label .required {
+        color: #e74c3c;
+        margin-left: 3px;
+    }
+
+    .form-control, .form-select {
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #9b59b6;
+        box-shadow: 0 0 0 3px rgba(155, 89, 182, 0.1);
+        outline: none;
+    }
+
+    .form-control.is-invalid, .form-select.is-invalid {
+        border-color: #dc3545;
+    }
+
+    .invalid-feedback {
+        color: #dc3545;
+        font-size: 0.8rem;
+        margin-top: 0.25rem;
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, #9b59b6, #8e44ad);
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(155, 89, 182, 0.3);
+        color: white;
+    }
+
+    .btn-cancel {
+        background: #6c757d;
+        color: white;
+        text-decoration: none;
+        padding: 1rem 2rem;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: 500;
+        display: inline-block;
+        text-align: center;
+        transition: all 0.3s ease;
+        margin-right: 1rem;
+    }
+
+    .btn-cancel:hover {
+        background: #5a6268;
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    .button-group {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .unit-info {
+        background: linear-gradient(135deg, rgba(155, 89, 182, 0.1), rgba(142, 68, 173, 0.1));
+        border: 1px solid rgba(155, 89, 182, 0.2);
+        border-radius: 10px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .unit-preview {
+        margin-top: 0.5rem;
+        padding: 0.75rem;
+        background: rgba(155, 89, 182, 0.05);
+        border-radius: 8px;
+        border-left: 4px solid #9b59b6;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .button-group {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Form Header -->
+<div class="form-header">
+    <div class="container">
+        <h1 class="form-title">
+            <i class="bi bi-geo-alt me-3"></i>
+            Lokasyon Ekle
+        </h1>
+        <p style="opacity: 0.9; font-size: 1rem;">
+            <i class="bi bi-info-circle"></i>
+            Birim içinde yeni konum oluşturun
+        </p>
+    </div>
+</div>
+
+<div class="form-container">
+    <div class="unit-info">
+        <h6 style="color: #9b59b6; margin-bottom: 0.5rem;">
+            <i class="bi bi-info-circle me-2"></i>
+            Lokasyon Bilgisi
+        </h6>
+        <p style="margin: 0; font-size: 0.9rem;">
+            Lokasyonlar, birimler içindeki belirli konumları temsil eder.
+            Örneğin bir kırma birimi içinde "Birincil Kırıcı", "İkincil Kırıcı" gibi lokasyonlar olabilir.
+        </p>
+    </div>
+
+    <form method="POST" novalidate id="locationForm">
+        {{ form.hidden_tag() }}
+
+        <div class="form-group">
+            {{ form.unit_id.label(class="form-label") }}
+            <span class="required">*</span>
+            {{ form.unit_id(class="form-select" + (" is-invalid" if form.unit_id.errors else ""), id="unitSelect") }}
+            {% if form.unit_id.errors %}
+                {% for error in form.unit_id.errors %}
+                    <div class="invalid-feedback">{{ error }}</div>
+                {% endfor %}
+            {% endif %}
+            <small class="text-muted">Bu lokasyonun ait olduğu birimi seçin</small>
+
+            <div id="unitPreview" class="unit-preview" style="display: none;">
+                <strong>Seçilen Birim:</strong> <span id="unitName"></span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            {{ form.name.label(class="form-label") }}
+            <span class="required">*</span>
+            {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else "")) }}
+            {% if form.name.errors %}
+                {% for error in form.name.errors %}
+                    <div class="invalid-feedback">{{ error }}</div>
+                {% endfor %}
+            {% endif %}
+            <small class="text-muted">Örn: Birincil Kırıcı, Konveyör Bandı 1, Yükleme Alanı</small>
+        </div>
+
+        <div class="form-group">
+            {{ form.description.label(class="form-label") }}
+            {{ form.description(class="form-control" + (" is-invalid" if form.description.errors else "")) }}
+            {% if form.description.errors %}
+                {% for error in form.description.errors %}
+                    <div class="invalid-feedback">{{ error }}</div>
+                {% endfor %}
+            {% endif %}
+            <small class="text-muted">Bu lokasyon hakkında detaylı açıklama</small>
+        </div>
+
+        <div class="button-group">
+            <a href="{{ url_for('admin.list_locations') }}" class="btn-cancel">
+                <i class="bi bi-arrow-left me-2"></i>
+                Geri Dön
+            </a>
+            <button type="submit" class="btn-submit">
+                <i class="bi bi-check-circle me-2"></i>
+                Lokasyon Kaydet
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const unitSelect = document.getElementById('unitSelect');
+        const unitPreview = document.getElementById('unitPreview');
+        const unitName = document.getElementById('unitName');
+
+        // Unit selection preview
+        unitSelect.addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            if (this.value && selectedOption.text) {
+                unitName.textContent = selectedOption.text;
+                unitPreview.style.display = 'block';
+            } else {
+                unitPreview.style.display = 'none';
+            }
+        });
+
+        // Form validation
+        document.getElementById('locationForm').addEventListener('submit', function(e) {
+            let isValid = true;
+
+            const requiredFields = ['unit_id', 'name'];
+            requiredFields.forEach(fieldName => {
+                const field = document.querySelector(`[name="${fieldName}"]`);
+                if (!field.value) {
+                    field.classList.add('is-invalid');
+                    isValid = false;
+                } else {
+                    field.classList.remove('is-invalid');
+                }
+            });
+
+            if (!isValid) {
+                e.preventDefault();
+                alert('Lütfen tüm gerekli alanları doldurun.');
+            }
+        });
+    });
+</script>
+{% endblock %}

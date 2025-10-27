@@ -1,0 +1,780 @@
+{% extends "base.html" %}
+
+{% block styles %}
+<style>
+    .list-header {
+        background: linear-gradient(135deg, #1abc9c, #16a085);
+        color: white;
+        padding: 2rem 0;
+        margin: -30px -30px 30px -30px;
+        border-radius: 0 0 20px 20px;
+    }
+
+    .list-title {
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .list-container {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+
+    .list-actions {
+        padding: 1.5rem;
+        background: #f8f9fa;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .search-filters {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .search-box {
+        position: relative;
+        min-width: 250px;
+    }
+
+    .search-input {
+        padding: 0.75rem 1rem 0.75rem 3rem;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        width: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .search-input:focus {
+        border-color: #1abc9c;
+        box-shadow: 0 0 0 3px rgba(26, 188, 156, 0.1);
+        outline: none;
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c757d;
+    }
+
+    .filter-select {
+        min-width: 150px;
+        padding: 0.75rem;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .filter-select:focus {
+        border-color: #1abc9c;
+        outline: none;
+    }
+
+    .btn-add {
+        background: linear-gradient(135deg, #27ae60, #2ecc71);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 10px;
+        font-weight: 600;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+    }
+
+    .btn-add:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+        color: white;
+    }
+
+    .devices-table {
+        width: 100%;
+        margin-bottom: 0;
+    }
+
+    .devices-table thead {
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    }
+
+    .devices-table th {
+        border: none;
+        padding: 1.25rem 1rem;
+        font-weight: 600;
+        color: var(--primary-color);
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+        position: sticky;
+        top: 0;
+    }
+
+    .devices-table td {
+        padding: 1rem 0.75rem;
+        border: none;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+        vertical-align: middle;
+    }
+
+    .devices-table tbody tr {
+        transition: all 0.3s ease;
+    }
+
+    .devices-table tbody tr:hover {
+        background-color: rgba(26, 188, 156, 0.05);
+        transform: scale(1.002);
+    }
+
+    .device-name {
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+
+    .serial-badge {
+        background: rgba(26, 188, 156, 0.1);
+        color: #1abc9c;
+        padding: 0.25rem 0.75rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        font-family: monospace;
+    }
+
+    .hierarchy-info {
+        font-size: 0.85rem;
+        line-height: 1.4;
+    }
+
+    .hierarchy-item {
+        color: #6c757d;
+    }
+
+    .hierarchy-item strong {
+        color: var(--primary-color);
+    }
+
+    .device-meta {
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+
+    .status-badge {
+        padding: 0.35rem 0.75rem;
+        border-radius: 15px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .status-active {
+        background: rgba(39, 174, 96, 0.1);
+        color: #27ae60;
+    }
+
+    .status-inactive {
+        background: rgba(231, 76, 60, 0.1);
+        color: #e74c3c;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: center;
+    }
+
+    .btn-action {
+        padding: 0.4rem 0.8rem;
+        border: none;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .btn-view {
+        background: #6c757d;
+        color: white;
+    }
+
+    .btn-view:hover {
+        background: #5a6268;
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    .btn-edit {
+        background: #3498db;
+        color: white;
+    }
+
+    .btn-edit:hover {
+        background: #2980b9;
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    .btn-pdf {
+        background: #dc3545;
+        color: white;
+    }
+
+    .btn-pdf:hover {
+        background: #c82333;
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    .btn-delete {
+        background: #e74c3c;
+        color: white;
+    }
+
+    .btn-delete:hover {
+        background: #c0392b;
+        transform: translateY(-1px);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #6c757d;
+    }
+
+    .empty-state i {
+        font-size: 5rem;
+        margin-bottom: 1rem;
+        opacity: 0.3;
+    }
+
+    .stats-bar {
+        padding: 1rem 1.5rem;
+        background: linear-gradient(135deg, rgba(26, 188, 156, 0.1), rgba(22, 160, 133, 0.1));
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        display: flex;
+        gap: 2rem;
+        align-items: center;
+    }
+
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .stat-number {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #1abc9c;
+    }
+
+    .stat-label {
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .list-header {
+            margin: -20px -20px 20px -20px;
+        }
+
+        .list-title {
+            font-size: 1.8rem;
+        }
+
+        .list-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .search-filters {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .search-box {
+            min-width: auto;
+        }
+
+        .devices-table {
+            font-size: 0.8rem;
+        }
+
+        .devices-table th, .devices-table td {
+            padding: 0.75rem 0.5rem;
+        }
+
+        .stats-bar {
+            flex-direction: column;
+            gap: 1rem;
+            text-align: center;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- List Header -->
+<div class="list-header">
+    <div class="container">
+        <h1 class="list-title">
+            <i class="bi bi-cpu me-3"></i>
+            Cihaz Yönetimi
+        </h1>
+        <p style="opacity: 0.9; font-size: 1rem;">
+            <i class="bi bi-list-ul"></i>
+            Tüm cihaz ve makineleri görüntüle ve yönet
+        </p>
+    </div>
+</div>
+
+<div class="list-container">
+    <!-- Stats Bar -->
+    <div class="stats-bar">
+        <div class="stat-item">
+            <i class="bi bi-cpu text-primary"></i>
+            <span class="stat-number">{{ devices.total }}</span>
+            <span class="stat-label">Toplam Cihaz</span>
+        </div>
+        <div class="stat-item">
+            <i class="bi bi-check-circle text-success"></i>
+            <span class="stat-number">{{ devices.items|selectattr('is_active')|list|length }}</span>
+            <span class="stat-label">Aktif (Bu Sayfa)</span>
+        </div>
+        <div class="stat-item">
+            <i class="bi bi-x-circle text-danger"></i>
+            <span class="stat-number">{{ devices.items|rejectattr('is_active')|list|length }}</span>
+            <span class="stat-label">Pasif (Bu Sayfa)</span>
+        </div>
+        <div class="stat-item">
+            <i class="bi bi-building text-info"></i>
+            {% set unique_units = devices.items|map(attribute='unit')|unique|list %}
+            <span class="stat-number">{{ unique_units|length }}</span>
+            <span class="stat-label">Birim (Bu Sayfa)</span>
+        </div>
+    </div>
+
+    <!-- List Actions -->
+    <div class="list-actions">
+        <div class="search-filters">
+            <div class="search-box">
+                <i class="bi bi-search search-icon"></i>
+                <input type="text"
+                       class="search-input"
+                       placeholder="Cihaz ara (ad, seri no, model...)"
+                       id="searchInput">
+            </div>
+
+            <select class="filter-select" id="unitFilter">
+                <option value="">Tüm Birimler</option>
+                {% for unit in devices.items|map(attribute='unit')|unique|sort(attribute='code') %}
+                <option value="{{ unit.id }}">{{ unit.code }} - {{ unit.name }}</option>
+                {% endfor %}
+            </select>
+
+            <select class="filter-select" id="statusFilter">
+                <option value="">Tüm Durumlar</option>
+                <option value="active">Aktif</option>
+                <option value="inactive">Pasif</option>
+            </select>
+        </div>
+
+        <a href="{{ url_for('admin.add_device') }}" class="btn-add">
+            <i class="bi bi-plus-circle"></i>
+            Yeni Cihaz Ekle
+        </a>
+    </div>
+
+    <!-- Devices Table -->
+    {% if devices.items %}
+    <div class="table-responsive">
+        <table class="devices-table table" id="devicesTable">
+            <thead>
+                <tr>
+                    <th>Cihaz Bilgileri</th>
+                    <th>Seri No</th>
+                    <th>Konum</th>
+                    <th>Teknik Bilgiler</th>
+                    <th>Durum</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for device in devices.items %}
+                <tr data-unit-id="{{ device.unit_id }}"
+                    data-status="{{ 'active' if device.is_active else 'inactive' }}"
+                    data-search="{{ device.name|lower }} {{ device.serial_number|lower }} {{ device.model|lower if device.model }} {{ device.manufacturer|lower if device.manufacturer }}">
+                    <td>
+                        <div class="device-name">{{ device.name }}</div>
+                        <div class="device-meta">
+                            {% if device.model %}Model: {{ device.model }}{% endif %}
+                            {% if device.manufacturer %}
+                                {% if device.model %} • {% endif %}{{ device.manufacturer }}
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <span class="serial-badge">{{ device.serial_number }}</span>
+                    </td>
+                    <td>
+                        <div class="hierarchy-info">
+                            <div class="hierarchy-item">
+                                <i class="bi bi-building"></i>
+                                <strong>{{ device.unit.code }}</strong> - {{ device.unit.name }}
+                            </div>
+                            {% if device.location %}
+                            <div class="hierarchy-item">
+                                <i class="bi bi-geo-alt"></i> {{ device.location.name }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="device-meta">
+                            {% if device.installation_date %}
+                                <div><strong>Kurulum:</strong> {{ device.installation_date.strftime('%d.%m.%Y') }}</div>
+                            {% endif %}
+                            <div><strong>Kayıt:</strong> {{ device.created_at.strftime('%d.%m.%Y') }}</div>
+                            {% if device.stoppings.count() > 0 %}
+                                <div><strong>Duruş:</strong> {{ device.stoppings.count() }} kayıt</div>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <span class="status-badge {{ 'status-active' if device.is_active else 'status-inactive' }}">
+                            {{ 'Aktif' if device.is_active else 'Pasif' }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-action btn-view" onclick="viewDevice({{ device.id }})">
+                                <i class="bi bi-eye"></i> Detay
+                            </button>
+                            <a href="#" class="btn-action btn-edit">
+                                <i class="bi bi-pencil"></i> Düzenle
+                            </a>
+                            <a href="{{ url_for('admin.pdf_device_report', device_id=device.id) }}"
+                               class="btn-action btn-pdf" target="_blank"
+                               title="Cihaz PDF raporu oluştur">
+                                <i class="bi bi-file-earmark-pdf"></i> PDF
+                            </a>
+                            <button class="btn-action btn-delete" onclick="toggleDevice({{ device.id }}, '{{ device.name }}', {{ device.is_active|tojson }})">
+                                <i class="bi bi-{{ 'pause' if device.is_active else 'play' }}"></i>
+                                {{ 'Pasifleştir' if device.is_active else 'Aktifleştir' }}
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="bi bi-cpu"></i>
+        <h4>Henüz cihaz kaydı yok</h4>
+        <p>İlk cihazınızı oluşturmak için "Yeni Cihaz Ekle" butonunu kullanın.</p>
+    </div>
+    {% endif %}
+
+    <!-- Pagination -->
+    {% if devices.pages > 1 %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if devices.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ devices.prev_num }}">Önceki</a>
+            </li>
+            {% endif %}
+            
+            {% for page_num in devices.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                {% if page_num %}
+                    <li class="page-item {% if page_num == devices.page %}active{% endif %}">
+                        <a class="page-link" href="?page={{ page_num }}">{{ page_num }}</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if devices.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ devices.next_num }}">Sonraki</a>
+            </li>
+            {% endif %}
+        </ul>
+        <p class="text-center text-muted mt-2">
+            Sayfa {{ devices.page }} / {{ devices.pages }} (Toplam {{ devices.total }} kayıt)
+        </p>
+    </nav>
+    {% endif %}
+</div>
+
+<!-- Device Detail Modal -->
+<div class="modal fade" id="deviceModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cihaz Detayları</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <div class="text-center py-3">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2">Yükleniyor...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Filter functionality
+    function applyFilters() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const unitFilter = document.getElementById('unitFilter').value;
+        const statusFilter = document.getElementById('statusFilter').value;
+        const rows = document.querySelectorAll('#devicesTable tbody tr');
+
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const searchData = row.getAttribute('data-search');
+            const unitId = row.getAttribute('data-unit-id');
+            const status = row.getAttribute('data-status');
+
+            let showRow = true;
+
+            // Search filter
+            if (searchTerm && !searchData.includes(searchTerm)) {
+                showRow = false;
+            }
+
+            // Unit filter
+            if (unitFilter && unitId !== unitFilter) {
+                showRow = false;
+            }
+
+            // Status filter
+            if (statusFilter && status !== statusFilter) {
+                showRow = false;
+            }
+
+            row.style.display = showRow ? '' : 'none';
+            if (showRow) visibleCount++;
+        });
+
+        // Update empty state
+        updateEmptyState(visibleCount, searchTerm || unitFilter || statusFilter);
+    }
+
+    function updateEmptyState(visibleCount, hasFilters) {
+        const existingEmptyState = document.getElementById('filterEmptyState');
+        if (existingEmptyState) {
+            existingEmptyState.remove();
+        }
+
+        if (visibleCount === 0 && hasFilters) {
+            const emptyState = document.createElement('div');
+            emptyState.id = 'filterEmptyState';
+            emptyState.className = 'empty-state';
+            emptyState.innerHTML = `
+                <i class="bi bi-funnel"></i>
+                <h4>Filtreleme sonucu bulunamadı</h4>
+                <p>Seçtiğiniz kriterlere uygun cihaz bulunamadı. Filtreleri değiştirip tekrar deneyin.</p>
+                <button class="btn btn-outline-primary" onclick="clearFilters()">
+                    <i class="bi bi-x-circle"></i> Filtreleri Temizle
+                </button>
+            `;
+            document.querySelector('.table-responsive').appendChild(emptyState);
+        }
+    }
+
+    function clearFilters() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('unitFilter').value = '';
+        document.getElementById('statusFilter').value = '';
+        applyFilters();
+    }
+
+    // Event listeners
+    document.getElementById('searchInput').addEventListener('input', applyFilters);
+    document.getElementById('unitFilter').addEventListener('change', applyFilters);
+    document.getElementById('statusFilter').addEventListener('change', applyFilters);
+
+    // View device details
+    function viewDevice(deviceId) {
+        const modal = new bootstrap.Modal(document.getElementById('deviceModal'));
+
+        fetch(`/admin/api/device-details/${deviceId}`)
+            .then(response => response.json())
+            .then(data => {
+                const modalBody = document.getElementById('modalBody');
+                modalBody.innerHTML = `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><strong>Temel Bilgiler</strong></h6>
+                            <table class="table table-sm">
+                                <tr><td><strong>Seri No:</strong></td><td><span class="serial-badge">${data.serial_number}</span></td></tr>
+                                <tr><td><strong>Ad:</strong></td><td>${data.name}</td></tr>
+                                <tr><td><strong>Model:</strong></td><td>${data.model || '-'}</td></tr>
+                                <tr><td><strong>Üretici:</strong></td><td>${data.manufacturer || '-'}</td></tr>
+                                <tr><td><strong>Durum:</strong></td><td>
+                                    <span class="badge bg-${data.is_active ? 'success' : 'danger'}">
+                                        ${data.is_active ? 'Aktif' : 'Pasif'}
+                                    </span>
+                                </td></tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><strong>Konum ve Tarihler</strong></h6>
+                            <table class="table table-sm">
+                                <tr><td><strong>Birim:</strong></td><td>${data.unit_code} - ${data.unit_name}</td></tr>
+                                <tr><td><strong>Lokasyon:</strong></td><td>${data.location_name || '-'}</td></tr>
+                                <tr><td><strong>Kurulum:</strong></td><td>${data.installation_date || '-'}</td></tr>
+                                <tr><td><strong>Kayıt:</strong></td><td>${data.created_at}</td></tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-md-12">
+                            <h6><strong>Duruş İstatistikleri</strong></h6>
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="card text-center">
+                                        <div class="card-body">
+                                            <h4 class="text-primary">${data.total_stoppings}</h4>
+                                            <small>Toplam Duruş</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="card text-center">
+                                        <div class="card-body">
+                                            <h4 class="text-info">${data.maintenance_count}</h4>
+                                            <small>Bakım Duruşu</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="card text-center">
+                                        <div class="card-body">
+                                            <h4 class="text-warning">${data.failure_count}</h4>
+                                            <small>Arıza Duruşu</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="card text-center">
+                                        <div class="card-body">
+                                            <h4 class="text-success">${data.total_duration}</h4>
+                                            <small>Toplam Süre</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${data.recent_stoppings.length > 0 ? `
+                        <div class="mt-4">
+                            <h6><strong>Son Duruşlar</strong></h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Tarih</th>
+                                            <th>Tür</th>
+                                            <th>Süre</th>
+                                            <th>Açıklama</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${data.recent_stoppings.map(stopping => `
+                                            <tr>
+                                                <td>${stopping.date}</td>
+                                                <td>
+                                                    <span class="badge bg-${stopping.type === 'Bakım' ? 'info' : 'warning'}">
+                                                        ${stopping.type}
+                                                    </span>
+                                                </td>
+                                                <td>${stopping.duration}</td>
+                                                <td>${stopping.description || '-'}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    ` : ''}
+                `;
+                modal.show();
+            })
+            .catch(error => {
+                document.getElementById('modalBody').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Detaylar yüklenirken hata oluştu: ${error.message}
+                    </div>
+                `;
+                modal.show();
+            });
+    }
+
+    // Toggle device status
+    function toggleDevice(deviceId, deviceName, isActive) {
+        const action = isActive ? 'pasifleştirmek' : 'aktifleştirmek';
+        if (confirm(`"${deviceName}" cihazını gerçekten ${action} istiyor musunuz?`)) {
+            fetch(`/admin/api/toggle-device/${deviceId}`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrf_token()
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.reload();
+                } else {
+                    alert('İşlem sırasında hata oluştu: ' + data.error);
+                }
+            })
+            .catch(error => {
+                alert('Network hatası: ' + error.message);
+            });
+        }
+    }
+
+    // CSRF token function
+    function csrf_token() {
+        return '{{ csrf_token() }}';
+    }
+</script>
+{% endblock %}

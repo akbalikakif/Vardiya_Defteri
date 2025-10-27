@@ -1,0 +1,471 @@
+{% extends "base.html" %}
+
+{% block styles %}
+<style>
+    .form-header {
+        background: linear-gradient(135deg, #1abc9c, #16a085);
+        color: white;
+        padding: 2rem 0;
+        margin: -30px -30px 30px -30px;
+        border-radius: 0 0 20px 20px;
+    }
+
+    .form-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-container {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        padding: 2rem;
+    }
+
+    .debug-box {
+        background: #fff3cd;
+        border: 1px solid #ffeaa7;
+        border-radius: 10px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .debug-title {
+        color: #856404;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-section {
+        margin-bottom: 2rem;
+    }
+
+    .form-section-title {
+        color: var(--primary-color);
+        font-weight: 600;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #1abc9c;
+        font-size: 1.1rem;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .form-label .required {
+        color: #e74c3c;
+        margin-left: 3px;
+    }
+
+    .form-control, .form-select {
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #1abc9c;
+        box-shadow: 0 0 0 3px rgba(26, 188, 156, 0.1);
+        outline: none;
+    }
+
+    .form-control.is-invalid, .form-select.is-invalid {
+        border-color: #dc3545;
+    }
+
+    .invalid-feedback {
+        color: #dc3545;
+        font-size: 0.8rem;
+        margin-top: 0.25rem;
+    }
+
+    .dependent-select {
+        opacity: 0.6;
+        pointer-events: none;
+    }
+
+    .dependent-select.active {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .loading-spinner {
+        display: none;
+        width: 16px;
+        height: 16px;
+        border: 2px solid #f3f3f3;
+        border-top: 2px solid #1abc9c;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-left: 0.5rem;
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, #1abc9c, #16a085);
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(26, 188, 156, 0.3);
+        color: white;
+    }
+
+    .btn-cancel {
+        background: #6c757d;
+        color: white;
+        text-decoration: none;
+        padding: 1rem 2rem;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: 500;
+        display: inline-block;
+        text-align: center;
+        transition: all 0.3s ease;
+        margin-right: 1rem;
+    }
+
+    .btn-cancel:hover {
+        background: #5a6268;
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    .button-group {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .hierarchy-preview {
+        background: linear-gradient(135deg, rgba(26, 188, 156, 0.1), rgba(22, 160, 133, 0.1));
+        border: 1px solid rgba(26, 188, 156, 0.2);
+        border-radius: 10px;
+        padding: 1rem;
+        margin-top: 1rem;
+        display: none;
+    }
+
+    .hierarchy-item {
+        display: flex;
+        align-items: center;
+        margin: 0.25rem 0;
+        font-size: 0.9rem;
+    }
+
+    .hierarchy-arrow {
+        margin: 0 0.5rem;
+        color: #1abc9c;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .button-group {
+            flex-direction: column;
+        }
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Form Header -->
+<div class="form-header">
+    <div class="container">
+        <h1 class="form-title">
+            <i class="bi bi-cpu me-3"></i>
+            Cihaz Ekle
+        </h1>
+        <p style="opacity: 0.9; font-size: 1rem;">
+            <i class="bi bi-info-circle"></i>
+            Yeni makine/cihaz kaydı oluşturun
+        </p>
+    </div>
+</div>
+
+<div class="form-container">
+    <!-- DEBUG: Form Errors -->
+    {% if form.errors %}
+    <div class="debug-box">
+        <div class="debug-title">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            Form Validation Hataları:
+        </div>
+        {% for field, errors in form.errors.items() %}
+            <p><strong>{{ field }}:</strong> {{ errors[0] }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="POST" novalidate id="deviceForm">
+        {{ form.hidden_tag() }}
+
+        <!-- Temel Bilgiler -->
+        <div class="form-section">
+            <h4 class="form-section-title">
+                <i class="bi bi-info-circle me-2"></i>
+                Temel Bilgiler
+            </h4>
+
+            <div class="form-row">
+                <div class="form-group">
+                    {{ form.serial_number.label(class="form-label") }}
+                    <span class="required">*</span>
+                    {{ form.serial_number(class="form-control" + (" is-invalid" if form.serial_number.errors else "")) }}
+                    {% if form.serial_number.errors %}
+                        {% for error in form.serial_number.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                    <small class="text-muted">Benzersiz olmalıdır</small>
+                </div>
+
+                <div class="form-group">
+                    {{ form.name.label(class="form-label") }}
+                    <span class="required">*</span>
+                    {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else "")) }}
+                    {% if form.name.errors %}
+                        {% for error in form.name.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                    <small class="text-muted">Cihazın açıklayıcı adı</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Konum Bilgileri -->
+        <div class="form-section">
+            <h4 class="form-section-title">
+                <i class="bi bi-geo-alt me-2"></i>
+                Konum Bilgileri
+            </h4>
+
+            <div class="form-row">
+                <div class="form-group">
+                    {{ form.unit_id.label(class="form-label") }}
+                    <span class="required">*</span>
+                    {{ form.unit_id(class="form-select" + (" is-invalid" if form.unit_id.errors else ""), id="unitSelect") }}
+                    {% if form.unit_id.errors %}
+                        {% for error in form.unit_id.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                    <small class="text-muted">Önce birim seçin</small>
+                </div>
+
+                <div class="form-group">
+                    {{ form.location_id.label(class="form-label") }}
+                    <span class="required">*</span>
+                    <div style="display: flex; align-items: center;">
+                        {{ form.location_id(class="form-select dependent-select" + (" is-invalid" if form.location_id.errors else ""), id="locationSelect") }}
+                        <div class="loading-spinner" id="locationSpinner"></div>
+                    </div>
+                    {% if form.location_id.errors %}
+                        {% for error in form.location_id.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                    <small class="text-muted">Birim seçildikten sonra aktif olur</small>
+                </div>
+            </div>
+
+            <!-- Hierarchy Preview -->
+            <div class="hierarchy-preview" id="hierarchyPreview">
+                <strong style="color: #1abc9c;">Cihaz Konumu:</strong>
+                <div class="hierarchy-item">
+                    <i class="bi bi-building"></i>
+                    <span id="selectedUnit">Birim seçin</span>
+                    <span class="hierarchy-arrow"><i class="bi bi-arrow-right"></i></span>
+                    <i class="bi bi-geo-alt"></i>
+                    <span id="selectedLocation">Lokasyon seçin</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Teknik Bilgiler -->
+        <div class="form-section">
+            <h4 class="form-section-title">
+                <i class="bi bi-gear me-2"></i>
+                Teknik Bilgiler (Opsiyonel)
+            </h4>
+
+            <div class="form-row">
+                <div class="form-group">
+                    {{ form.model.label(class="form-label") }}
+                    {{ form.model(class="form-control" + (" is-invalid" if form.model.errors else "")) }}
+                    {% if form.model.errors %}
+                        {% for error in form.model.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                    <small class="text-muted">Cihaz modeli (opsiyonel)</small>
+                </div>
+
+                <div class="form-group">
+                    {{ form.manufacturer.label(class="form-label") }}
+                    {{ form.manufacturer(class="form-control" + (" is-invalid" if form.manufacturer.errors else "")) }}
+                    {% if form.manufacturer.errors %}
+                        {% for error in form.manufacturer.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                    <small class="text-muted">Üretici firma (opsiyonel)</small>
+                </div>
+
+                <div class="form-group">
+                    {{ form.installation_date.label(class="form-label") }}
+                    {{ form.installation_date(class="form-control" + (" is-invalid" if form.installation_date.errors else "")) }}
+                    {% if form.installation_date.errors %}
+                        {% for error in form.installation_date.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                    <small class="text-muted">Kurulum tarihi (opsiyonel)</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <a href="{{ url_for('main.dashboard') }}" class="btn-cancel">
+                <i class="bi bi-arrow-left me-2"></i>
+                Geri Dön
+            </a>
+            <button type="submit" class="btn-submit">
+                <i class="bi bi-check-circle me-2"></i>
+                Cihaz Kaydet
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const unitSelect = document.getElementById('unitSelect');
+        const locationSelect = document.getElementById('locationSelect');
+        const hierarchyPreview = document.getElementById('hierarchyPreview');
+        const selectedUnit = document.getElementById('selectedUnit');
+        const selectedLocation = document.getElementById('selectedLocation');
+        const serialField = document.querySelector('input[name="serial_number"]');
+
+        // Serial number - auto uppercase
+        serialField.addEventListener('input', function() {
+            this.value = this.value.toUpperCase();
+        });
+
+        // Unit selection - load locations
+        unitSelect.addEventListener('change', function() {
+            const unitId = this.value;
+            const unitText = this.options[this.selectedIndex].text;
+
+            if (unitId && unitId !== '0') {
+                selectedUnit.textContent = unitText;
+                selectedLocation.textContent = 'Yükleniyor...';
+                hierarchyPreview.style.display = 'block';
+
+                document.getElementById('locationSpinner').style.display = 'inline-block';
+
+                fetch(`/admin/api/locations-by-unit/${unitId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        locationSelect.innerHTML = '<option value="">Lokasyon seçin...</option>';
+                        data.forEach(location => {
+                            locationSelect.innerHTML += `<option value="${location.id}">${location.name}</option>`;
+                        });
+                        locationSelect.classList.add('active');
+                        selectedLocation.textContent = 'Lokasyon seçin';
+                    })
+                    .catch(error => {
+                        console.error('Lokasyonlar yüklenemedi:', error);
+                        alert('Lokasyonlar yüklenirken hata oluştu.');
+                        selectedLocation.textContent = 'Hata!';
+                    })
+                    .finally(() => {
+                        document.getElementById('locationSpinner').style.display = 'none';
+                    });
+            } else {
+                locationSelect.classList.remove('active');
+                locationSelect.innerHTML = '<option value="">Önce birim seçin</option>';
+                hierarchyPreview.style.display = 'none';
+            }
+        });
+
+        // Location selection
+        locationSelect.addEventListener('change', function() {
+            const locationText = this.options[this.selectedIndex].text;
+            if (this.value) {
+                selectedLocation.textContent = locationText;
+            } else {
+                selectedLocation.textContent = 'Lokasyon seçin';
+            }
+        });
+
+        // Form validation
+        document.getElementById('deviceForm').addEventListener('submit', function(e) {
+            let isValid = true;
+
+            const requiredFields = ['serial_number', 'name', 'unit_id', 'location_id'];
+            requiredFields.forEach(fieldName => {
+                const field = document.querySelector(`[name="${fieldName}"]`);
+                if (!field.value || field.value === '0') {
+                    field.classList.add('is-invalid');
+                    isValid = false;
+                } else {
+                    field.classList.remove('is-invalid');
+                }
+            });
+
+            if (!isValid) {
+                e.preventDefault();
+                alert('Lütfen tüm gerekli alanları doldurun.');
+            }
+        });
+
+        // Auto-generate device name from serial number
+        serialField.addEventListener('input', function() {
+            const nameField = document.querySelector('input[name="name"]');
+            if (!nameField.value && this.value) {
+                // Suggest a name based on serial number
+                nameField.placeholder = `Cihaz ${this.value}`;
+            }
+        });
+    });
+</script>
+{% endblock %}
